@@ -1,0 +1,123 @@
+// Hero 核心球：LeaferJS 绘制轨道环/粒子/发光核心，Ola 平滑鼠标视差
+// 降级：prefers-reduced-motion 只画静态帧；初始化失败保留 CSS 兜底球
+import { Leafer, Ellipse, Group, Path } from 'leafer-ui';
+// @ts-expect-error ola 无类型声明
+import Ola from 'ola';
+
+let stage: HTMLElement | null = null;
+let fallback: HTMLElement | null = null;
+
+function init() {
+  stage = document.getElementById('coreStage');
+  fallback = document.getElementById('coreFallback');
+  if (!stage) return;
+  const stageEl = stage;
+  const size = Math.min(420, Math.max(280, stageEl.clientWidth));
+  const leafer = new Leafer({ view: stageEl, width: size, height: size });
+  const c = size / 2;
+  const root = new Group({ x: c, y: c });
+  leafer.add(root);
+
+  // 环境光晕（径向渐变大圆）
+  root.add(new Ellipse({
+    around: 'center', width: size * 0.96, height: size * 0.96,
+    fill: { type: 'radial', stops: [
+      { offset: 0, color: 'rgba(150,100,255,0.38)' },
+      { offset: 0.55, color: 'rgba(255,131,198,0.14)' },
+      { offset: 1, color: 'rgba(0,0,0,0)' },
+    ] },
+  }));
+
+  // 三层虚线轨道环（旧站标志），不同半径/颜色/转速
+  const rings: { el: InstanceType<typeof Ellipse>; speed: number }[] = [];
+  const ringDefs = [
+    { r: 0.46, color: 'rgba(109,141,255,0.85)', dash: [7, 9], speed: 0.05 },
+    { r: 0.38, color: 'rgba(169,123,255,0.8)', dash: [16, 12], speed: -0.035 },
+    { r: 0.30, color: 'rgba(255,131,198,0.65)', dash: [3, 10], speed: 0.08 },
+  ];
+  for (const d of ringDefs) {
+    const el = new Ellipse({
+      around: 'center', width: size * d.r * 2, height: size * d.r * 2,
+      stroke: d.color, strokeWidth: 1.6, dashPattern: d.dash, fill: 'rgba(0,0,0,0)',
+    });
+    root.add(el);
+    rings.push({ el, speed: d.speed });
+  }
+
+  // 轨道粒子（沿环公转的小光点）
+  const particles: { el: InstanceType<typeof Ellipse>; r: number; a: number; speed: number }[] = [];
+  const pColors = ['#8fb0ff', '#c3a2ff', '#ff9ed2', '#ffffff'];
+  for (let i = 0; i < 26; i++) {
+    const r = size * (0.30 + (i % 3) * 0.08);
+    const el = new Ellipse({
+      around: 'center', width: i % 5 === 0 ? 5 : 3, height: i % 5 === 0 ? 5 : 3,
+      fill: pColors[i % pColors.length], opacity: 0.9,
+    });
+    root.add(el);
+    particles.push({ el, r, a: (i / 26) * Math.PI * 2, speed: 0.0016 + (i % 3) * 0.0007 });
+  }
+
+  // 核心球（深色球体 + 高光）与芯片图标（Path 绘制）
+  const coreR = size * 0.135;
+  root.add(new Ellipse({
+    around: 'center', width: coreR * 2, height: coreR * 2,
+    fill: { type: 'radial', stops: [
+      { offset: 0, color: '#2a2c4a' }, { offset: 0.7, color: '#14152a' }, { offset: 1, color: '#08091a' },
+    ] },
+    stroke: 'rgba(169,123,255,0.55)', strokeWidth: 1.2,
+    shadow: { x: 0, y: 0, blur: 42, color: 'rgba(150,100,255,0.65)' },
+  }));
+  const s = coreR / 24; // 芯片图标缩放
+  const chip = new Path({
+    path: 'M-9,-9 H9 V9 H-9 Z M-4,-4 H4 V4 H-4 Z M-9,-4 H-14 M-9,0 H-14 M-9,4 H-14 M9,-4 H14 M9,0 H14 M9,4 H14 M-4,-9 V-14 M0,-9 V-14 M4,-9 V-14 M-4,9 V14 M0,9 V14 M4,9 V14',
+    stroke: '#c3a2ff', strokeWidth: 1.8 / s, fill: 'rgba(0,0,0,0)',
+    scaleX: s, scaleY: s,
+  });
+  root.add(chip);
+
+  fallback?.remove(); // Leafer 就绪，撤下 CSS 兜底
+
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const place = () => particles.forEach((p) => {
+    p.el.x = Math.cos(p.a) * p.r;
+    p.el.y = Math.sin(p.a) * p.r * 0.96;
+  });
+  place();
+  if (reduced) return; // 静态帧
+
+  // Ola 平滑视差：鼠标位置 -> 核心组偏移（motion-libs-extra）
+  const pos = Ola({ x: 0, y: 0 });
+  stageEl.addEventListener('pointermove', (ev) => {
+    const rect = stageEl.getBoundingClientRect();
+    pos.set({
+      x: ((ev.clientX - rect.left) / rect.width - 0.5) * 22,
+      y: ((ev.clientY - rect.top) / rect.height - 0.5) * 16,
+    });
+  });
+  stageEl.addEventListener('pointerleave', () => pos.set({ x: 0, y: 0 }));
+
+  let raf = 0;
+  const tick = () => {
+    rings.forEach((r) => { r.el.rotation = ((r.el.rotation || 0) + r.speed) % 360; });
+    particles.forEach((p) => { p.a += p.speed; });
+    place();
+    root.x = c + pos.x;
+    root.y = c + pos.y;
+    raf = requestAnimationFrame(tick);
+  };
+  raf = requestAnimationFrame(tick);
+  // 离开视口暂停，省电
+  new IntersectionObserver(([e]) => {
+    if (e.isIntersecting && !raf) raf = requestAnimationFrame(tick);
+    if (!e.isIntersecting && raf) { cancelAnimationFrame(raf); raf = 0; }
+  }).observe(stageEl);
+}
+
+function boot() {
+  const el = document.getElementById('coreStage');
+  if (!el || el.dataset.done) return;
+  el.dataset.done = '1';
+  try { init(); } catch { /* 失败保留 CSS 兜底球 */ }
+}
+document.addEventListener('astro:page-load', boot);
+boot();
