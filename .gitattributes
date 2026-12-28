@@ -1,0 +1,2 @@
+# GitHub 语言统计：.astro 按 Astro 计，不归 HTML
+*.astro linguist-language=Astro
