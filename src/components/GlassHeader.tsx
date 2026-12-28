@@ -78,7 +78,7 @@ export default function GlassHeader({ current }: { current: string }) {
         tint={theme === 'dark' ? 0.55 : 0.35}
         style={{ '--glass-tint': theme === 'dark' ? 'rgba(10,11,20,.72)' : 'rgba(247,248,252,.55)' } as React.CSSProperties}
         className="glass-round-btn"
-        aria-label="切换明暗主题"
+        aria-label={theme === 'dark' ? '切换到浅色主题' : '切换到深色主题'}
         onClick={toggleTheme}
       >
         {theme === 'dark'
@@ -92,7 +92,7 @@ export default function GlassHeader({ current }: { current: string }) {
         tint={theme === 'dark' ? 0.55 : 0.35}
         style={{ '--glass-tint': theme === 'dark' ? 'rgba(10,11,20,.72)' : 'rgba(247,248,252,.55)' } as React.CSSProperties}
         className="glass-round-btn glass-menu-btn"
-        aria-label="打开菜单"
+        aria-label={menuOpen ? '关闭菜单' : '打开菜单'}
         aria-expanded={menuOpen}
         aria-controls="navLinks"
         onClick={toggleMenu}

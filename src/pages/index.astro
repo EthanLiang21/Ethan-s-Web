@@ -50,7 +50,7 @@ const works = (await getCollection('works'))
     <div class="hero-side">
       <div class="card now-card reveal">
         <h2><span class="status-dot" aria-hidden="true"></span>近况 Now</h2>
-        <p>{now.items[1].body}</p>
+        <p>{now.items.find((i) => i.title === '这个网站')?.body}</p>
         <p class="date">更新于 {now.updated} · <a href="/now/">全部近况</a></p>
       </div>
       <div class="card now-card reveal">
@@ -65,11 +65,11 @@ const works = (await getCollection('works'))
   <div class="marquee" aria-hidden="true">
     <div class="track">
       {[0, 1].map(() => (
-        <>
+        <div class="group">
           <span>GMP <b>◆</b></span><span>研发 QA <b>◆</b></span><span>Three.js <b>◆</b></span>
           <span>LeaferJS <b>◆</b></span><span>数据可视化 <b>◆</b></span><span>街头摄影 <b>◆</b></span>
           <span>LO-FI <b>◆</b></span><span>珠海 · 横琴 · 澳门 <b>◆</b></span><span>Digital Alchemist <b>◆</b></span>
-        </>
+        </div>
       ))}
     </div>
   </div>
@@ -155,7 +155,7 @@ const works = (await getCollection('works'))
     <div class="grid-2">
       <div class="link-list contact-left">
         {emails.map((e) => (
-          <a class="card link-row reveal email-tip" href="#" data-copy-email={e.address} data-tip="点击复制邮箱" title="点击复制邮箱">
+          <a class="card link-row reveal email-tip" href={`mailto:${e.address}`} data-copy-email={e.address} data-tip="点击复制邮箱" title="点击复制邮箱">
             <span class="brand-tile"><Icon name={e.icon} size={24} /></span>
             <span class="grow"><span class="name">{e.label}</span><br /><span class="desc">{e.address} · 点击复制</span></span>
           </a>

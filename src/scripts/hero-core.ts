@@ -6,8 +6,10 @@ import Ola from 'ola';
 
 let stage: HTMLElement | null = null;
 let fallback: HTMLElement | null = null;
+let teardown: (() => void) | null = null; // 重建/换页前清理上一实例的监听与画布
 
 function init() {
+  teardown?.(); teardown = null;
   stage = document.getElementById('coreStage');
   fallback = document.getElementById('coreFallback');
   if (!stage) return;
@@ -27,6 +29,25 @@ function init() {
       { offset: 1, color: 'rgba(0,0,0,0)' },
     ] },
   }));
+
+  // 星点层（原 CSS body 星点升级进 Leafer 同画布：逐颗闪烁，零额外体积）
+  const stars: { el: InstanceType<typeof Ellipse>; phase: number; base: number }[] = [];
+  let seed = 42; // 固定种子，每次打开星图一致
+  const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  for (let i = 0; i < 72; i++) {
+    const r = size * (0.18 + rand() * 0.32);
+    const a = rand() * Math.PI * 2;
+    const d = 1 + rand() * 2.2;
+    const light = document.documentElement.dataset.theme === 'light';
+    const el = new Ellipse({
+      around: 'center', width: d, height: d,
+      x: Math.cos(a) * r, y: Math.sin(a) * r,
+      fill: (light ? ['#7c3aed', '#3450c8', '#c2187a'] : ['#ffffff', '#cdd8ff', '#ffd7ef'])[i % 3],
+      opacity: 0.7,
+    });
+    root.add(el);
+    stars.push({ el, phase: rand() * Math.PI * 2, base: 0.35 + rand() * 0.55 });
+  }
 
   // 三层虚线轨道环（旧站标志），不同半径/颜色/转速
   const rings: { el: InstanceType<typeof Ellipse>; speed: number }[] = [];
@@ -83,7 +104,7 @@ function init() {
     p.el.y = Math.sin(p.a) * p.r * 0.96;
   });
   place();
-  if (reduced) return; // 静态帧
+  if (reduced) { teardown = () => leafer.destroy(); return; } // 静态帧
 
   // Ola 平滑视差：鼠标位置 -> 核心组偏移（motion-libs-extra）
   const pos = Ola({ x: 0, y: 0 });
@@ -97,7 +118,8 @@ function init() {
   stageEl.addEventListener('pointerleave', () => pos.set({ x: 0, y: 0 }));
 
   let raf = 0;
-  const tick = () => {
+  const tick = (now: number) => {
+    stars.forEach((st) => { st.el.opacity = st.base * (0.65 + 0.35 * Math.sin(now / 900 + st.phase)); });
     rings.forEach((r) => { r.el.rotation = ((r.el.rotation || 0) + r.speed) % 360; });
     particles.forEach((p) => { p.a += p.speed; });
     place();
@@ -107,10 +129,12 @@ function init() {
   };
   raf = requestAnimationFrame(tick);
   // 离开视口暂停，省电
-  new IntersectionObserver(([e]) => {
+  const io = new IntersectionObserver(([e]) => {
     if (e.isIntersecting && !raf) raf = requestAnimationFrame(tick);
     if (!e.isIntersecting && raf) { cancelAnimationFrame(raf); raf = 0; }
-  }).observe(stageEl);
+  });
+  io.observe(stageEl);
+  teardown = () => { cancelAnimationFrame(raf); io.disconnect(); leafer.destroy(); };
 }
 
 function boot() {
@@ -118,6 +142,23 @@ function boot() {
   if (!el || el.dataset.done) return;
   el.dataset.done = '1';
   try { init(); } catch { /* 失败保留 CSS 兜底球 */ }
+  // 窗口尺寸明显变化或切主题时重建（画布尺寸与星点颜色都跟当前状态走）
+  let lastW = el.clientWidth;
+  let timer: number | undefined;
+  const rebuild = () => {
+    if (!document.getElementById('coreStage')) return;
+    el.querySelectorAll('canvas').forEach((c) => c.remove());
+    try { init(); } catch { /* 失败保留现状 */ }
+  };
+  addEventListener('resize', () => {
+    if (Math.abs(el.clientWidth - lastW) < 40) return;
+    lastW = el.clientWidth;
+    clearTimeout(timer);
+    timer = window.setTimeout(rebuild, 250);
+  }, { passive: true });
+  new MutationObserver(() => rebuild()).observe(document.documentElement, {
+    attributes: true, attributeFilter: ['data-theme'],
+  });
 }
 document.addEventListener('astro:page-load', boot);
 boot();

@@ -39,8 +39,8 @@ const DIAGRAMS: Record<string, { title: string; nodes: { label: string; note: st
     nodes: [
       { label: 'GitHub 仓库', note: '代码源头，内容集合管理作品', href: 'https://github.com/EthanLiang21/Ethan-s-Web' },
       { label: 'Astro 构建', note: '静态输出，设计 tokens 统一视觉' },
-      { label: 'Altare 服务器', note: 'push 自动部署，新加坡节点' },
-      { label: '自己的域名', note: 'ethanliang.is-a.dev' },
+      { label: 'Altare 服务器', note: 'push 到 GitHub 后自动构建部署' },
+      { label: '自己的域名', note: 'ethanliang.is-a.dev 申请审核中' },
     ],
   },
 };
@@ -88,14 +88,23 @@ const d = DIAGRAMS[slug];
   // 图解节点点击：切换说明，有外链的节点双击/再次点击跳转
   document.querySelectorAll('.diagram').forEach((fig) => {
     const note = fig.querySelector('.diagram-note');
-    fig.querySelectorAll<HTMLButtonElement>('.diagram-node').forEach((btn) => {
+    const btns = [...fig.querySelectorAll<HTMLButtonElement>('.diagram-node')];
+    const activate = (btn: HTMLButtonElement) => {
+      btns.forEach((b) => b.setAttribute('aria-pressed', 'false'));
+      btn.setAttribute('aria-pressed', 'true');
+      if (note) note.textContent = btn.dataset.note || '';
+    };
+    btns.forEach((btn) => {
       btn.addEventListener('click', () => {
         const already = btn.getAttribute('aria-pressed') === 'true';
-        fig.querySelectorAll('.diagram-node').forEach((b) => b.setAttribute('aria-pressed', 'false'));
-        btn.setAttribute('aria-pressed', 'true');
-        if (note) note.textContent = btn.dataset.note || '';
+        activate(btn);
+        // 只有真点击已选中的带链节点才跳转，悬停星图不会误开
         if (already && btn.dataset.href) window.open(btn.dataset.href, '_blank', 'noopener');
       });
+    });
+    fig.addEventListener('diagram-activate', (ev) => {
+      const btn = btns[(ev as CustomEvent<number>).detail];
+      if (btn) activate(btn);
     });
   });
 </script>

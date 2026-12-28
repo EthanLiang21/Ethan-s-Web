@@ -7,8 +7,9 @@ import Icon from '../components/Icon.astro';
 import { ClientRouter } from 'astro:transitions';
 import { site, socials, emails } from '../data/site';
 
-interface Props { title?: string; description?: string; path?: string }
-const { title = site.title, description = site.description, path = '/' } = Astro.props;
+interface Props { title?: string; description?: string; path?: string; noindex?: boolean }
+const { title = site.title, description = site.description, path = '/', noindex = false } = Astro.props;
+const year = new Date().getFullYear(); // 页脚年份构建时取，不写死
 const canonical = new URL(path, site.url).href;
 const nav = [
   { href: '/', label: '首页' },
@@ -28,6 +29,7 @@ const current = Astro.url.pathname;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta name="theme-color" content="#eef0f7" media="(prefers-color-scheme: light)" />
@@ -38,7 +40,14 @@ const current = Astro.url.pathname;
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={new URL('/og.png', site.url).href} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Ethan Liang · 梁铭恩个人网站" />
+    <meta property="og:locale" content="zh_CN" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={new URL('/og.png', site.url).href} />
     <link rel="alternate" type="application/rss+xml" title="Ethan Liang 更新" href="/rss.xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     {/* JSON-LD：让搜索引擎识别本人（Person + WebSite） */}
@@ -53,7 +62,7 @@ const current = Astro.url.pathname;
     <ClientRouter />
     <!-- Speculation Rules：同站链接预渲染，不支持则忽略 -->
     <script type="speculationrules" is:inline>
-      {"prerender":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}
+      {"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*.xml"}},{"not":{"href_matches":"/*.txt"}}]},"eagerness":"moderate"}]}
     </script>
     {/* 主题判定提前到 head 防闪烁；首访默认深色（本站 identity），用户切换后记住选择 */}
     <script is:inline>
@@ -78,7 +87,7 @@ const current = Astro.url.pathname;
           <span>Ethan</span><span class="brand-cn">梁铭恩</span>
         </a>
         <GlassHeader current={current} client:load />
-        <button class="cmd-btn" id="cmdOpen" type="button" aria-haspopup="dialog">
+        <button class="cmd-btn" id="cmdOpen" type="button" aria-haspopup="dialog" aria-label="打开命令面板">
           <kbd>⌘ K</kbd>
         </button>
         {/* 手机菜单面板（实底，修真机透底 bug）；无 JS 时作纯链接导航降级 */}
@@ -90,7 +99,7 @@ const current = Astro.url.pathname;
       </div>
     </header>
 
-    <main id="main">
+    <main id="main" tabindex="-1">
       <slot />
     </main>
 
@@ -113,7 +122,7 @@ const current = Astro.url.pathname;
           </nav>
         </div>
         <div class="footer-bottom">
-          <span>© 2026 Ethan Liang · All Rights Reserved</span>
+          <span>© {year} Ethan Liang · All Rights Reserved</span>
           <span>最后更新 2026-12-28</span>
           <span>本站由 Astro 构建，部署于 Altare</span>
           <a href="/colophon/">Colophon</a>
@@ -124,7 +133,7 @@ const current = Astro.url.pathname;
 
     {/* ⌘K 命令面板：真功能，键盘上下选择、Enter 跳转、Esc 关闭 */}
     <dialog class="palette" id="palette" aria-label="命令面板">
-      <input id="paletteInput" type="text" placeholder="跳转到页面、作品或联系方式…" autocomplete="off" aria-label="搜索命令" />
+      <input id="paletteInput" type="text" placeholder="跳转到页面、作品或联系方式…" autocomplete="off" aria-label="搜索命令" role="combobox" aria-expanded="true" aria-controls="paletteList" aria-autocomplete="list" />
       <ul id="paletteList" role="listbox" aria-label="命令列表"></ul>
     </dialog>
 
@@ -239,9 +248,10 @@ const current = Astro.url.pathname;
           list.innerHTML = visible
             .map(
               (c, i) =>
-                `<li><button type="button" role="option" aria-selected="${i === selected}" data-idx="${i}">${c.label}<span class="hint">${c.hint}</span></button></li>`
+                `<li><button type="button" role="option" id="palette-opt-${i}" aria-selected="${i === selected}" data-idx="${i}">${c.label}<span class="hint">${c.hint}</span></button></li>`
             )
             .join('');
+          input?.setAttribute('aria-activedescendant', visible.length ? `palette-opt-${selected}` : '');
           list.querySelectorAll('button').forEach((btn) => {
             btn.addEventListener('click', () => runCommand(Number((btn as HTMLElement).dataset.idx)));
           });
@@ -321,8 +331,9 @@ const current = Astro.url.pathname;
         // ---- 个人介绍弹窗 ----
         const profile = document.getElementById('profileDialog') as HTMLDialogElement | null;
         document.querySelectorAll<HTMLElement>('[data-open-profile]').forEach((el) => {
-          el.addEventListener('click', () => profile?.showModal());
+          el.addEventListener('click', () => { lastFocus = el; profile?.showModal(); });
         });
+        profile?.addEventListener('close', () => lastFocus?.focus());
         document.getElementById('profileClose')?.addEventListener('click', () => profile?.close());
         profile?.addEventListener('click', (ev) => { if (ev.target === profile) profile.close(); });
 

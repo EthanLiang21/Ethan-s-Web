@@ -42,7 +42,7 @@ document.querySelectorAll<HTMLElement>('.diagram').forEach((fig) => {
       });
       const activate = () => {
         dots.forEach((d, j) => { d.width = d.height = j === i ? 28 : 20; });
-        buttons[i].click(); // 同步 DOM 说明与 aria-pressed
+        fig.dispatchEvent(new CustomEvent('diagram-activate', { detail: i })); // 同步 DOM 说明，不触发跳转
       };
       dot.on(PointerEvent.ENTER, activate);
       dot.on(PointerEvent.TAP, activate);

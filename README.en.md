@@ -39,7 +39,7 @@ npm run lint     # oxlint
 
 - Astro 7 + TypeScript, static output, Rust-based build tooling
 - Liquid glass nav and interest cards are the official components, mounted as small React islands — the site itself isn't a React app
-- LeaferJS draws the hero core and the diagrams on work pages, pauses off-screen
+- LeaferJS draws the hero core, work-page diagrams and the music waveform; the turntable is a real Three.js 3D model. All lazy-loaded, paused off-screen
 - Fonts are self-hosted (Orbitron / DotGothic16 / JetBrains Mono / Rajdhani), no CDN
 - Tailwind is only there for the glass components, without preflight
 
@@ -66,4 +66,4 @@ Push to main and it goes live:
 
 ## Version
 
-Currently beta1.1.1. See [UPDATE-HISTORY.md](UPDATE-HISTORY.md) for what changed.
+Currently beta1.1.3 (beta1.1.1 is live; 1.1.2/1.1.3 are local, not yet released). See [UPDATE-HISTORY.md](UPDATE-HISTORY.md) for what changed.

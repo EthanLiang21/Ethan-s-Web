@@ -39,7 +39,7 @@ npm run lint     # oxlint
 
 - Astro 7 + TypeScript，静态输出。构建走 Rust 工具链，几秒完事
 - 导航和兴趣卡的液态玻璃是官方组件，只在需要的地方用 React 小岛，整站不是 React 应用
-- 首页核心球和作品图解用 LeaferJS 画，离屏就停，不费电
+- 首页核心球、作品图解和音乐声浪用 LeaferJS 画，唱片机是 Three.js 真 3D 建模，都懒加载、离屏就停，不费电
 - 字体本地托管（Orbitron / DotGothic16 / JetBrains Mono / Rajdhani），不连外面的 CDN
 - Tailwind 只给玻璃组件用，没带 preflight，不会污染全站样式
 
@@ -66,4 +66,4 @@ npm run lint     # oxlint
 
 ## 版本
 
-现在是 beta1.1.1。改了什么看 [UPDATE-HISTORY.md](UPDATE-HISTORY.md)，写得比较口语，别介意。
+现在是 beta1.1.3（beta1.1.1 已上线，1.1.2/1.1.3 本地版待发布）。改了什么看 [UPDATE-HISTORY.md](UPDATE-HISTORY.md)，写得比较口语，别介意。
