@@ -28,25 +28,33 @@ export const socials = [
 
 export const music = [
   {
+    name: 'QQ 音乐',
+    desc: '歌单',
+    url: 'https://y.qq.com/n/ryqq_v2/playlist/782951205',
+    icon: 'b-qqmusic',
+  },
+  {
     name: 'Apple Music',
     desc: '喜爱歌曲歌单',
     url: 'https://music.apple.com/us/playlist/%E5%96%9C%E7%88%B1%E6%AD%8C%E6%9B%B2/pl.u-doULKq33Rv?l=zh',
     icon: 'b-applemusic',
   },
   {
-    name: 'QQ 音乐',
-    desc: '歌单',
-    url: 'https://y.qq.com/n/ryqq_v2/playlist/782951205',
-    icon: 'b-qqmusic',
+    name: 'Spotify',
+    desc: 'Favorite Songs 歌单',
+    url: 'https://open.spotify.com/playlist/0EtudgxenjbdaA0vnzo6bk',
+    icon: 'b-spotify',
   },
 ];
 
-// 常用 AI 工具（旧站真实链接）
+// 常用 AI 工具（Ethan 2026-12-28 更新：去 Claude，加 Gemini/Antigravity/Muse；链接已核实）
 export const aiTools = [
-  { name: 'DeepSeek', url: 'https://chat.deepseek.com/' },
-  { name: 'ChatGPT', url: 'https://chatgpt.com/' },
-  { name: 'Claude', url: 'https://claude.ai/' },
-  { name: 'WorkBuddy', url: 'https://www.workbuddy.cn/' },
+  { name: 'DeepSeek', sub: 'DEEPSEEK', url: 'https://chat.deepseek.com/', icon: 'ai-deepseek' },
+  { name: 'ChatGPT', sub: 'CHATGPT', url: 'https://chatgpt.com/', icon: 'ai-chatgpt' },
+  { name: 'Gemini', sub: 'GOOGLE GEMINI', url: 'https://gemini.google.com/', icon: 'ai-gemini' },
+  { name: 'Antigravity', sub: 'GOOGLE ANTIGRAVITY', url: 'https://antigravity.google/', icon: 'ai-antigravity' },
+  { name: 'Muse', sub: 'META MUSE', url: 'https://muse.ai', icon: 'ai-muse' },
+  { name: 'WorkBuddy', sub: 'WORKBUDDY', url: 'https://www.workbuddy.cn/', icon: 'ai-workbuddy' },
 ];
 
 // Hero 真实关键词（替代旧站跑马灯的虚构技术栈）
@@ -86,7 +94,7 @@ export const uses: { group: string; items: { name: string; desc: string; url?: s
       { name: 'TypeScript / Vite / Astro', desc: '网站与交互项目' },
       { name: 'Three.js / GLSL', desc: '3D 与可视化实验' },
       { name: 'Python', desc: '脚本与数据处理' },
-      { name: 'AI 工具链', desc: 'DeepSeek、ChatGPT、Claude、WorkBuddy 轮换用' },
+      { name: 'AI 工具链', desc: 'DeepSeek、ChatGPT、Gemini、Antigravity、Muse、WorkBuddy 轮换用' },
     ],
   },
 ];

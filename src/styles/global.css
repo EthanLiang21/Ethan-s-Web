@@ -1,3 +1,12 @@
+/* 字体只留 woff2（beta1.1 瘦身）：本地托管 latin 子集，无热链 */
+@font-face { font-family: 'Orbitron'; font-weight: 700; font-display: swap; src: url('@fontsource/orbitron/files/orbitron-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Orbitron'; font-weight: 800; font-display: swap; src: url('@fontsource/orbitron/files/orbitron-latin-800-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Rajdhani'; font-weight: 600; font-display: swap; src: url('@fontsource/rajdhani/files/rajdhani-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Rajdhani'; font-weight: 700; font-display: swap; src: url('@fontsource/rajdhani/files/rajdhani-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'JetBrains Mono'; font-weight: 400; font-display: swap; src: url('@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'JetBrains Mono'; font-weight: 700; font-display: swap; src: url('@fontsource/jetbrains-mono/files/jetbrains-mono-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'DotGothic16'; font-weight: 400; font-display: swap; src: url('@fontsource/dotgothic16/files/dotgothic16-latin-400-normal.woff2') format('woff2'); }
+
 /* ============================================================
    Ethan's Web 设计系统 v2（返工：恢复 beta0.5 科技像素 identity）
    深色近黑底 + 蓝紫粉光晕/星点/噪点；Orbitron 数码展示字 +
@@ -113,13 +122,36 @@ a:hover { text-decoration: underline; }
 /* ---------- 悬浮胶囊导航（旧站标志，玻璃只用于导航/控件） ---------- */
 .site-header { position: sticky; top: 14px; z-index: 100; }
 .nav {
-  display: flex; align-items: center; gap: 6px; min-height: 60px;
-  padding: 8px 10px 8px 20px; border-radius: 999px;
-  background: var(--glass); border: 1px solid var(--line);
+  display: flex; align-items: center; gap: 8px; min-height: 60px;
+  /* beta1.1：整条胶囊由液态玻璃件组成（TabBar+圆钮），容器本身透明去双层玻璃；
+     红线：nav 容器不加左右 padding */
+  position: relative;
+}
+.brand, .cmd-btn {
+  background: var(--glass); border: 1px solid var(--line); border-radius: 999px;
   backdrop-filter: blur(18px) saturate(1.6);
   -webkit-backdrop-filter: blur(18px) saturate(1.6);
   box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(255,255,255,.12);
 }
+.brand { padding: 8px 18px; min-height: 54px; }
+.glass-nav-wrap { margin-left: auto; }
+.glass-round-btn { width: 48px !important; padding-inline: 0 !important; flex: none; }
+.glass-menu-btn { display: none !important; }
+/* 无 preflight 时 UA button 底色漏进玻璃岛，作用域重置（不改官方组件文件） */
+.glass-nav-wrap button, .glass-round-btn { font: inherit; }
+/* UA button 灰底是「闪光弹」根源：tab 按钮透明，只留玻璃透镜与边缘光 */
+.glass-nav-wrap button { background: transparent; border: 0; color: inherit; }
+@media (max-width: 900px) {
+  .glass-nav-wrap { display: none; } /* 手机顶部：品牌+主题+汉堡，导航进菜单面板 */
+  .glass-menu-btn { display: inline-flex !important; }
+  #themeToggle { margin-left: auto; }
+}
+/* 兴趣玻璃卡：内容排版与普通卡一致 */
+.glass-interest-card { padding: 22px; border-radius: var(--radius); height: 100%; }
+.glass-interest-card h3 { margin: 0 0 8px; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+.glass-interest-card h3 svg { color: var(--accent-2); }
+.glass-interest-card p { margin: 0 0 6px; color: var(--ink-2); font-size: 15px; }
+.bento > * { min-height: 100%; }
 .brand {
   display: inline-flex; align-items: center; gap: 10px; color: var(--ink);
   min-height: 44px; padding: 0 4px; font-family: var(--font-mono);
@@ -135,6 +167,7 @@ a:hover { text-decoration: underline; }
   border-left: 1px solid var(--line-strong); padding-left: 10px; letter-spacing: .08em;
 }
 .nav-links { display: flex; gap: 2px; margin-left: auto; align-items: center; }
+html.js .nav-links { display: none; } /* JS 时桌面用玻璃 TabBar，面板只在手机菜单出现 */
 .nav-links a {
   color: var(--ink-2); padding: 10px 15px; border-radius: 999px;
   min-height: 44px; display: inline-flex; align-items: center; font-size: 15px;
@@ -168,13 +201,12 @@ a:hover { text-decoration: underline; }
   .nav-links {
     position: absolute; top: calc(100% + 10px); left: 0; right: 0;
     flex-direction: column; align-items: stretch; gap: 2px;
-    background: color-mix(in oklch, var(--surface-solid) 92%, transparent); border: 1px solid var(--line-strong);
+    background: var(--surface-solid); border: 1px solid var(--line-strong); /* 实底：修真机菜单透底与正文重叠 */
     border-radius: 24px; box-shadow: var(--shadow); padding: 10px;
-    backdrop-filter: blur(20px) saturate(1.6);
-    -webkit-backdrop-filter: blur(20px) saturate(1.6);
-    display: none;
+    display: none; z-index: 120;
   }
-  .nav-links.open { display: flex; }
+  html.js .nav-links.open { display: flex; }
+  html:not(.js) .nav-links { display: flex; }
   .nav-links a { min-height: 50px; font-size: 16px; padding-inline: 18px; }
 }
 
@@ -318,7 +350,8 @@ html.js .reveal.in { opacity: 1; transform: none; }
 @keyframes marquee { to { transform: translateX(-50%); } }
 
 /* ---------- Bento 信息墙（深色科技卡） ---------- */
-.bento { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.bento { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.bento > * { min-width: 0; }
 .bento .card { padding: 22px; transition: border-color .2s, transform .2s var(--ease-out); }
 .bento .card:hover { border-color: rgba(169,123,255,.45); transform: translateY(-3px); }
 .bento .span2 { grid-column: span 2; }
@@ -326,8 +359,8 @@ html.js .reveal.in { opacity: 1; transform: none; }
 .bento h3 svg { color: var(--accent-2); }
 .bento p { margin: 0; color: var(--ink-2); font-size: 15px; }
 .bento .big { font-size: 30px; font-weight: 800; line-height: 1.2; font-family: var(--font-mono); }
-@media (max-width: 900px) { .bento { grid-template-columns: repeat(2, 1fr); } }
-@media (max-width: 560px) { .bento { grid-template-columns: 1fr; } .bento .span2 { grid-column: span 1; } }
+@media (max-width: 900px) { .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .bento { grid-template-columns: minmax(0, 1fr); } .bento .span2 { grid-column: span 1; } }
 
 /* ---------- 作品 ---------- */
 .works-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
@@ -487,4 +520,233 @@ dialog.sheet { position: relative; }
 @keyframes vt-in { from { opacity: 0; transform: translateY(10px); } }
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+}
+
+/* ---------- beta1.1 音乐卡恢复（旧站元素） ---------- */
+.bento .span2 { grid-column: span 2; }
+.genre-tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.genre-tags span {
+  font-family: var(--font-mono); font-size: 12px; font-weight: 700; letter-spacing: .08em;
+  padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line-strong); color: var(--accent-2);
+}
+.music-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.music-links { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.music-link-btn { min-height: 44px; }
+.music-link-pending {
+  font-size: 13px; color: var(--ink-3); border: 1px dashed var(--line-strong);
+  border-radius: 999px; padding: 10px 14px; min-height: 44px; display: inline-flex; align-items: center;
+}
+/* EQ 均衡器动画条（旧站保留，reduced-motion 静止） */
+.eq { display: flex; align-items: flex-end; gap: 3px; height: 26px; }
+.eq i { width: 4px; border-radius: 2px; background: var(--grad); animation: eq-bounce 1.1s ease-in-out infinite alternate; }
+.eq i:nth-child(1) { height: 40%; animation-delay: 0s; }
+.eq i:nth-child(2) { height: 80%; animation-delay: .15s; }
+.eq i:nth-child(3) { height: 55%; animation-delay: .3s; }
+.eq i:nth-child(4) { height: 100%; animation-delay: .45s; }
+.eq i:nth-child(5) { height: 65%; animation-delay: .6s; }
+.eq i:nth-child(6) { height: 90%; animation-delay: .75s; }
+.eq i:nth-child(7) { height: 45%; animation-delay: .9s; }
+@keyframes eq-bounce { from { transform: scaleY(.35); } to { transform: scaleY(1); } }
+.eq i { transform-origin: bottom; }
+@media (prefers-reduced-motion: reduce) { .eq i { animation: none; } }
+/* 兴趣卡 mini 链接（logo+名称+副标，旧站 gear-mini 恢复） */
+.mini-links { display: grid; gap: 8px; margin: 10px 0; }
+.mini-links a {
+  display: flex; align-items: center; gap: 10px; min-height: 44px;
+  padding: 6px 10px; border-radius: 12px; color: var(--ink); font-size: 15px; font-weight: 600;
+  border: 1px solid var(--line); background: var(--surface);
+}
+.mini-links a:hover { border-color: var(--purple); text-decoration: none; }
+.mini-links small { display: block; color: var(--ink-3); font-size: 12px; font-weight: 400; }
+
+/* ---------- beta1.1 审计恢复：引导语/黑胶/动效/瓷砖 ---------- */
+.guide { font-family: var(--font-mono); font-size: 13px; color: var(--ink-3); margin: 10px 0 0; }
+.live-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--good); margin-right: 8px; animation: live-pulse 1.8s ease-in-out infinite; }
+@keyframes live-pulse { 0%,100% { opacity: 1; box-shadow: 0 0 0 0 rgba(74,222,128,.5); } 50% { opacity: .6; box-shadow: 0 0 0 6px rgba(74,222,128,0); } }
+.bili-entry { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 700; color: var(--ink); margin-top: 14px; }
+.brand-tile { width: 40px; height: 40px; border-radius: 12px; display: inline-grid; place-items: center; flex: none;
+  background: var(--glass); border: 1px solid var(--line);
+  backdrop-filter: blur(14px) saturate(1.6); -webkit-backdrop-filter: blur(14px) saturate(1.6);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.14); }
+.brand-tile.sm { width: 36px; height: 36px; border-radius: 10px; }
+.footer-socials { display: flex; gap: 8px; flex-wrap: wrap; }
+.footer-socials a { display: inline-grid; place-items: center; min-width: 44px; min-height: 44px; }
+.site-footer { position: relative; }
+.site-footer::before { content: ""; position: absolute; top: 0; left: 10%; right: 10%; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--purple), var(--pink), transparent); opacity: .55; }
+/* 黑胶唱片装饰 + LO-FI 粒子标签 */
+.vinyl { position: relative; width: 64px; height: 64px; border-radius: 50%; flex: none;
+  background: repeating-radial-gradient(circle, #0a0a12 0 2px, #171724 2px 4px);
+  border: 1px solid var(--line-strong); animation: vinyl-spin 9s linear infinite; }
+.vinyl::after { content: ""; position: absolute; inset: 24px; border-radius: 50%; background: var(--grad); }
+.vinyl span { position: absolute; inset: auto -6px -10px auto; font-family: var(--font-pixel); font-size: 12px;
+  color: var(--accent-2); letter-spacing: .1em; text-shadow: 0 0 8px rgba(169,123,255,.8); }
+@keyframes vinyl-spin { to { transform: rotate(360deg); } }
+/* 个人介绍弹窗 RECONFIGURATION：扫描线/加载环/进度条 */
+.profile-body { position: relative; overflow: hidden; text-align: center; }
+.profile-body::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(180deg, transparent 0 3px, rgba(140,160,255,.05) 3px 4px); }
+.load-ring { width: 54px; height: 54px; margin: 14px auto; border-radius: 50%;
+  border: 3px solid var(--line); border-top-color: var(--purple); animation: vinyl-spin 1.2s linear infinite; }
+.load-bar { height: 6px; border-radius: 3px; background: var(--surface); overflow: hidden; margin: 16px 0 8px; }
+.load-bar i { display: block; height: 100%; width: 40%; border-radius: 3px; background: var(--grad);
+  animation: load-slide 1.6s ease-in-out infinite alternate; }
+@keyframes load-slide { from { transform: translateX(-60%);} to { transform: translateX(210%);} }
+.profile-meta { font-family: var(--font-mono); font-size: 12px; color: var(--ink-3); letter-spacing: .12em; }
+/* 光标圆点（旧站恢复，与光晕同行） */
+.cursor-dot { position: fixed; top: 0; left: 0; width: 8px; height: 8px; border-radius: 50%;
+  background: var(--pink); pointer-events: none; z-index: 150; opacity: 0;
+  box-shadow: 0 0 10px rgba(255,131,198,.8); }
+@media (pointer: coarse), (prefers-reduced-motion: reduce) { .cursor-dot { display: none; } }
+/* glitch/borderflow 选择性恢复：标题 hover 轻 glitch、作品卡边框流光 */
+.hero h1 .line-grad { position: relative; }
+.hero h1:hover .line-grad { animation: glitch .35s steps(2) 2; }
+@keyframes glitch { 25% { transform: translate(2px,-1px); } 50% { transform: translate(-2px,1px); } 75% { transform: translate(1px,0); } }
+.work-card { position: relative; }
+.work-card::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: linear-gradient(120deg, transparent 30%, rgba(169,123,255,.65), rgba(255,131,198,.65), transparent 70%);
+  background-size: 220% 100%; -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude; opacity: 0; transition: opacity .3s; }
+.work-card:hover::before { opacity: 1; animation: border-flow 1.6s linear infinite; }
+@keyframes border-flow { to { background-position: -220% 0; } }
+/* 邮箱 hover tip */
+.email-tip { position: relative; }
+.email-tip::after { content: attr(data-tip); position: absolute; top: -14px; right: 14px;
+  font-size: 12px; font-family: var(--font-mono); color: var(--accent-2); opacity: 0; transition: opacity .2s; pointer-events: none; }
+.email-tip:hover::after, .email-tip:focus-visible::after { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .vinyl, .load-ring, .load-bar i, .live-dot, .hero h1:hover .line-grad, .work-card:hover::before { animation: none; }
+}
+
+/* ---------- beta1.1 区域品牌风格区分（淡主题色，只留在该卡/该件内） ---------- */
+/* 顶部：整条胶囊后加模糊底衬，防滚动内容透过件间隙串字 */
+.nav::before { content: ""; position: absolute; inset: -8px 0; border-radius: 999px; z-index: -1;
+  background: color-mix(in oklch, var(--bg) 82%, transparent);
+  backdrop-filter: blur(16px) saturate(1.5); -webkit-backdrop-filter: blur(16px) saturate(1.5); }
+
+/* 音乐三平台：QQ绿 / Apple红粉 / Spotify黑绿 */
+.music-link-btn { color: var(--ink); font-weight: 700; gap: 8px; }
+.music-link-btn.brand-b-qqmusic { --glass-tint: rgba(49,194,124,.35); }
+.music-link-btn.brand-b-applemusic { --glass-tint: rgba(120,124,150,.30); } /* 2026 新标黑白，tint 中性 */
+.music-link-btn.brand-b-spotify { --glass-tint: rgba(30,215,96,.30); }
+.card-music { box-shadow: inset 0 0 60px rgba(169,123,255,.10); }
+.vinyl span { inset: auto -18px 2px auto; transform: none; }
+/* 摄影：取景框角标 + 设备品牌 */
+.card-photo { position: relative; }
+.viewfinder { position: relative; height: 54px; margin-top: 12px; border: 1px dashed var(--line-strong); border-radius: 10px; }
+.viewfinder::before, .viewfinder::after { content: ""; position: absolute; width: 16px; height: 16px; border: 2px solid var(--accent); }
+.viewfinder::before { top: -2px; left: -2px; border-right: 0; border-bottom: 0; border-radius: 10px 0 0 0; }
+.viewfinder::after { bottom: -2px; right: -2px; border-left: 0; border-top: 0; border-radius: 0 0 10px 0; }
+.viewfinder span { position: absolute; top: 6px; right: 10px; font-family: var(--font-mono); font-size: 12px; color: #ff5f6d; }
+.device-iphone { background: linear-gradient(120deg, rgba(255,255,255,.10), rgba(255,255,255,.03)); }
+.device-storm { background: linear-gradient(120deg, rgba(0,174,236,.14), rgba(251,114,153,.08)); }
+/* 游戏：像素点阵 */
+.pixel-row { display: flex; gap: 6px; margin-top: 18px; }
+.pixel-row i { width: 10px; height: 10px; background: var(--purple); opacity: .8;
+  clip-path: polygon(0 30%,30% 30%,30% 0,70% 0,70% 30%,100% 30%,100% 70%,70% 70%,70% 100%,30% 100%,30% 70%,0 70%); }
+.pixel-row i:nth-child(2n) { background: var(--pink); }
+.pixel-row i:nth-child(3n) { background: var(--blue); }
+/* AI：终端风 + logo 玻璃瓷砖各品牌色区分（无左边竖线，Ethan 2026-12-28） */
+.card-ai .terminal-line { font-family: var(--font-mono); font-size: 13px; color: var(--good); }
+/* B站区域：小电视蓝粉 */
+.bili-entry { color: var(--ink); padding: 6px 14px 6px 6px; border-radius: 999px;
+  border: 1px solid rgba(0,174,236,.45);
+  background: linear-gradient(120deg, rgba(0,174,236,.16), rgba(251,114,153,.16)); }
+.bili-entry:hover { text-decoration: none; border-color: #fb7299; }
+.tile-b-bilibili { background: linear-gradient(135deg, rgba(0,174,236,.35), rgba(251,114,153,.35)); }
+.tile-b-x, .tile-b-github { background: rgba(255,255,255,.10); }
+.tile-b-linkedin { background: rgba(10,102,194,.30); }
+.tile-b-instagram { background: linear-gradient(135deg, rgba(249,206,52,.35), rgba(238,42,123,.35), rgba(98,40,215,.35)); }
+.tile-b-spotify { background: rgba(30,215,96,.28); }
+.tile-b-applemusic { background: rgba(120,124,150,.22); }
+.tile-b-qqmusic { background: rgba(49,194,124,.28); }
+/* 区块小标/引导语按语义配色 */
+#about .en, #about .guide { color: var(--accent-2); }
+#works-title, section[aria-labelledby="works-title"] .en { color: var(--accent); }
+#experience .en, #experience .guide { color: var(--pink); }
+#contact .en { color: var(--good); }
+
+.profile-sheet { background: var(--surface-solid); }
+.sheet { background: var(--surface-solid); }
+
+/* Apple Music 2026 黑白新标：深色白符黑底 / 浅色黑符白底 */
+.am-bg { fill: #000; } .am-note { fill: #fff; }
+[data-theme="light"] .am-bg { fill: #fff; stroke: rgba(20,22,42,.18); }
+[data-theme="light"] .am-note { fill: #000; }
+/* AI logo 瓷砖品牌色（淡，只留在瓷砖内） */
+.tile-ai-deepseek { background: rgba(87,134,254,.20); }
+.tile-ai-chatgpt { background: rgba(16,163,127,.18); }
+.tile-ai-gemini { background: linear-gradient(135deg, rgba(66,133,244,.22), rgba(155,114,203,.22), rgba(217,101,112,.20)); }
+.tile-ai-antigravity { background: linear-gradient(135deg, rgba(49,134,255,.18), rgba(0,185,92,.14), rgba(255,228,50,.12), rgba(252,65,61,.14)); }
+.tile-ai-muse { background: rgba(0,130,251,.20); }
+.tile-ai-workbuddy { background: rgba(0,194,168,.18); }
+
+/* ---------- beta1.1 返工：各区设计元素 + 轻互动 ---------- */
+/* 音乐波形图（旧站 EQ/黑胶升级）：点击律动，hover 预热 */
+.waveform { display: flex; align-items: center; gap: 2px; width: 100%; height: 44px; margin: 12px 0 4px;
+  background: none; border: 0; padding: 0; cursor: pointer; }
+.waveform i { flex: 1; min-width: 2px; border-radius: 2px; background: var(--grad); opacity: .45;
+  transform-origin: center; transition: opacity .3s; }
+.waveform:hover i { opacity: .8; }
+.waveform.playing i { opacity: 1; animation: wave-dance .7s ease-in-out infinite alternate; }
+@keyframes wave-dance { from { transform: scaleY(.35); } to { transform: scaleY(1); } }
+.eq i { animation-play-state: paused; }
+.eq.playing i, .card-music:hover .eq i { animation-play-state: running; }
+.vinyl-wrap { background: none; border: 0; cursor: pointer; color: inherit; font: inherit;
+  display: inline-flex; flex-direction: column; align-items: center; gap: 2px; padding: 0; }
+.vinyl-wrap .vinyl { display: block; }
+.vinyl-wrap.playing .vinyl, .card-music:hover .vinyl { animation: vinyl-spin 2.4s linear infinite; }
+@keyframes vinyl-spin { to { transform: rotate(360deg); } }
+/* 摄影：取景框对焦 + 快门闪 */
+button.viewfinder { width: 100%; background: none; cursor: pointer; font: inherit; }
+.viewfinder .focus-ring { position: absolute; left: 50%; top: 50%; width: 34px; height: 34px;
+  border: 1.5px solid var(--accent); border-radius: 50%; transform: translate(-50%,-50%) scale(1.25);
+  opacity: 0; transition: .35s var(--ease-out); }
+.card-photo:hover .focus-ring, .viewfinder:focus-visible .focus-ring { opacity: .9; transform: translate(-50%,-50%) scale(1); }
+.viewfinder.flash::after { content: ""; position: absolute; inset: 0; background: #fff; opacity: .85;
+  border-radius: 10px; animation: shutter .45s ease-out forwards; }
+@keyframes shutter { to { opacity: 0; } }
+/* 游戏：像素 hover 跳 */
+.card-game:hover .pixel-row i { animation: pixel-jump .5s var(--ease-out) infinite alternate; }
+.card-game .pixel-row i:nth-child(2n) { animation-delay: .08s; }
+.card-game .pixel-row i:nth-child(3n) { animation-delay: .16s; }
+@keyframes pixel-jump { from { transform: translateY(0); } to { transform: translateY(-7px); } }
+/* AI 终端打字光标 */
+.cursor-blink { animation: cursor-blink 1s steps(1) infinite; }
+@keyframes cursor-blink { 50% { opacity: 0; } }
+/* 狗狗：Q 版头像 + 点击汪气泡 */
+.card-dog { position: relative; }
+.dog-btn { float: right; margin: 0 0 8px 12px; background: none; border: 0; padding: 0; cursor: pointer; position: relative; }
+.dog-btn img { width: 72px; height: 72px; border-radius: 20px; display: block;
+  border: 1px solid var(--line-strong); box-shadow: var(--shadow-sm); transition: transform .3s var(--ease-out); }
+.dog-btn:hover img { transform: translateY(-3px) rotate(-2deg); }
+.woof { position: absolute; top: -14px; right: -6px; background: var(--pink); color: #1a0b16;
+  font-size: 12px; font-weight: 800; padding: 2px 9px; border-radius: 999px; white-space: nowrap;
+  animation: woof-pop 1.6s var(--ease-out) forwards; pointer-events: none; }
+@keyframes woof-pop { 0% { transform: scale(.5) translateY(6px); opacity: 0; } 18% { transform: scale(1.1); opacity: 1; }
+  30% { transform: scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(-8px); } }
+/* B站：小电视眨眼 + 弹幕飘过 */
+.bili-entry { position: relative; overflow: hidden; }
+.bili-tv svg { animation: bili-blink 4.2s ease-in-out infinite; transform-origin: center; }
+@keyframes bili-blink { 0%,92%,100% { transform: scaleY(1); } 95% { transform: scaleY(.55); } }
+.danmaku { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.danmaku i { position: absolute; top: 4px; right: -70%; font-style: normal; font-size: 11px; font-weight: 700;
+  color: #fb7299; opacity: 0; white-space: nowrap; }
+.bili-entry:hover .danmaku i, .bili-entry:focus-visible .danmaku i { animation: danmaku-fly 2.6s linear infinite; }
+.danmaku i:nth-child(2) { top: auto; bottom: 3px; color: #00aeec; animation-delay: 1.1s !important; }
+@keyframes danmaku-fly { 0% { transform: translateX(0); opacity: 0; } 12% { opacity: .95; } 88% { opacity: .95; }
+  100% { transform: translateX(-340px); opacity: 0; } }
+/* 社交/联系瓷砖 hover 品牌辉光（位移不用 scale，玻璃红线） */
+.brand-tile { transition: transform .25s var(--ease-out), box-shadow .25s; }
+a:hover .brand-tile, a:focus-visible .brand-tile { transform: translateY(-2px); box-shadow: 0 6px 18px -6px var(--purple); }
+/* 作品卡光泽扫过 / 时间线节点呼吸 */
+.work-card { position: relative; }
+.work-card::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.07) 48%, transparent 62%);
+  transform: translateX(-120%); transition: transform .8s var(--ease-out); }
+.work-card:hover::after { transform: translateX(120%); }
+@media (prefers-reduced-motion: reduce) {
+  .waveform.playing i, .vinyl-wrap.playing .vinyl, .card-music:hover .vinyl,
+  .card-game:hover .pixel-row i, .bili-tv svg, .cursor-blink, .woof { animation: none; }
+  .danmaku { display: none; }
 }

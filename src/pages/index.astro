@@ -1,8 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
+import InterestCards from '../components/InterestCards';
 import { getCollection } from 'astro:content';
-import { keywords, now, socials, music, aiTools, emails, places } from '../data/site';
+import { keywords, now, socials, music, emails, places } from '../data/site';
 
 const works = (await getCollection('works'))
   .filter((w) => w.data.featured)
@@ -14,7 +15,7 @@ const works = (await getCollection('works'))
   <div class="wrap hero">
     <div class="hero-grid">
       <div class="reveal">
-        <p class="eyebrow-pill">ethan // magic website</p>
+        <p class="eyebrow-pill"><span class="live-dot" aria-hidden="true"></span>ethan // magic website</p>
         <h1>
           <span class="line-name">Ethan</span>
           <span class="line-grad">INTERESTING</span>
@@ -25,7 +26,7 @@ const works = (await getCollection('works'))
           业余把法规、数据和星空做成交互式网页。
         </p>
         <div class="hero-actions">
-          <a class="btn primary" href="/about/">个人介绍 <Icon name="i-arrow" size={18} /></a>
+          <button class="btn primary" type="button" data-open-profile>个人介绍 <Icon name="i-arrow" size={18} /></button>
           <button class="btn" type="button" data-open-wechat>微信联系方式 <Icon name="i-qr" size={18} /></button>
           <a class="btn" href="/works/">看作品</a>
         </div>
@@ -83,52 +84,24 @@ const works = (await getCollection('works'))
   </div>
 
   <!-- Bento 信息墙：一眼看懂这个人 -->
-  <section class="block wrap" aria-labelledby="bento-title">
+  <section class="block wrap" id="about" aria-labelledby="bento-title">
     <div class="sec-head reveal">
-      <p class="en">Profile</p>
+      <p class="en">ABOUT</p>
       <h2 id="bento-title">关于我</h2>
       <p>生物技术本科已毕业，目前在横琴济恩药业从事研发 QA 工作。除了盯终端窗口，我热衷于探索技术与艺术的交汇点。</p>
+      <p class="guide">&gt;&gt; 个人档案 &amp; 兴趣子程序</p>
+      <p><a class="bili-entry" href="https://b23.tv/mt0DA8A" target="_blank" rel="noopener noreferrer"><span class="brand-tile sm tile-b-bilibili bili-tv"><Icon name="b-bilibili" size={20} /></span> B 站 · 视频频道 <span class="danmaku" aria-hidden="true"><i>前方高能</i><i>爷爷你关注的 UP 更新了</i></span> <Icon name="i-external" size={15} /></a></p>
     </div>
-    <div class="bento">
-      <div class="card span2 reveal">
-        <h3><Icon name="i-layers" size={18} /> 本职 × 业余</h3>
-        <p>白天是药品质量管理：MAH 主体责任、受托生产监督、法规培训。晚上是个人开发者：交互式报告、可视化、自动化脚本。两边共同点是——把复杂信息整理到一眼能懂。</p>
-      </div>
-      <div class="card reveal">
-        <h3><Icon name="i-aperture" size={18} /> 街头摄影</h3>
-        <p>iPhone 13 Pro · 飓风相机 2.0<br />随手拍出电影感</p>
-        <p><a href="/photos/">摄影页 →</a></p>
-      </div>
-      <div class="card reveal">
-        <h3><Icon name="i-disc" size={18} /> 音乐</h3>
-        <p>LO-FI 为主，R&amp;B / Rock / Jazz 混搭。声音是最温柔的时光机。</p>
-      </div>
-      <div class="card reveal">
-        <h3><Icon name="i-gamepad" size={18} /> 独立游戏</h3>
-        <p>Hollow Knight 在玩；英雄联盟也打，WeGame 启动。</p>
-      </div>
-      <div class="card reveal">
-        <h3>AI &amp; Tools</h3>
-        <p>
-          {aiTools.map((t, i) => (
-            <>{i > 0 && ' · '}<a href={t.url} target="_blank" rel="noopener noreferrer">{t.name}</a></>
-          ))}
-        </p>
-        <p>轮换着用，哪个顺手用哪个。</p>
-      </div>
-      <div class="card span2 reveal">
-        <h3>家里还有一只拉布拉多</h3>
-        <p>老年黑色拉布拉多，陪了家里很多年。遛狗、给它配营养，是日常的一部分。</p>
-      </div>
-    </div>
+    <div class="reveal"><InterestCards client:visible /></div>
   </section>
 
   <!-- 精选作品（真作品，详情页叙事） -->
   <section class="block wrap" aria-labelledby="works-title">
     <div class="sec-head reveal">
-      <p class="en">Work</p>
+      <p class="en">WORK</p>
       <h2 id="works-title">精选作品</h2>
       <p>都是真实上线、能打开的项目。点标题看问题—过程—结果。</p>
+      <p class="guide">&gt;&gt; 精选作品 &amp; 实验子程序</p>
     </div>
     <div class="works-grid">
       {works.map((w) => (
@@ -155,10 +128,11 @@ const works = (await getCollection('works'))
   </section>
 
   <!-- 经历 -->
-  <section class="block wrap" aria-labelledby="timeline-title">
+  <section class="block wrap" id="experience" aria-labelledby="timeline-title">
     <div class="sec-head reveal">
-      <p class="en">Timeline</p>
+      <p class="en">TIMELINE</p>
       <h2 id="timeline-title">经历</h2>
+      <p class="guide">&gt;&gt; 教育与竞赛经历</p>
     </div>
     <div class="card reveal" style="padding: 10px 26px;">
       <div class="timeline">
@@ -181,7 +155,7 @@ const works = (await getCollection('works'))
   </section>
 
   <!-- 联系 -->
-  <section class="block wrap" aria-labelledby="contact-title">
+  <section class="block wrap" id="contact" aria-labelledby="contact-title">
     <div class="sec-head reveal">
       <p class="en">Contact</p>
       <h2 id="contact-title">联系我</h2>
@@ -190,7 +164,7 @@ const works = (await getCollection('works'))
     <div class="grid-2">
       <div class="link-list">
         {emails.map((e) => (
-          <a class="card link-row reveal" href="#" data-copy-email={e.address}>
+          <a class="card link-row reveal email-tip" href="#" data-copy-email={e.address} data-tip="点击复制邮箱" title="点击复制邮箱">
             <span class="brand-tile"><Icon name={e.icon} size={24} /></span>
             <span class="grow"><span class="name">{e.label}</span><br /><span class="desc">{e.address} · 点击复制</span></span>
           </a>
@@ -203,7 +177,7 @@ const works = (await getCollection('works'))
       <div class="link-list">
         {socials.map((s) => (
           <a class="card link-row reveal" href={s.url} target="_blank" rel="noopener noreferrer">
-            <span class="brand-tile"><Icon name={s.icon} size={24} /></span>
+            <span class={`brand-tile tile-${s.icon}`}><Icon name={s.icon} size={22} /></span>
             <span class="grow"><span class="name">{s.name}</span><br /><span class="desc">{s.desc}</span></span>
             <Icon name="i-external" size={16} />
           </a>

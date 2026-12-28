@@ -1,4 +1,4 @@
-# Ethan's Web（beta1.0）
+# Ethan's Web（beta1.1 候选，未发布）
 
 梁铭恩 Ethan 的个人网站。从单文件 HTML（beta0.5）重构为 Astro + TypeScript 工程。
 
@@ -15,7 +15,7 @@ npm run preview  # 预览构建结果
 npm run check    # 类型检查
 ```
 
-## 部署到 Altare
+## 部署到 Altare（验收通过后）
 
 - 来源：GitHub 仓库 EthanLiang21/Ethan-s-Web（代码源头在 GitHub，服务器跑部署副本）
 - 运行时：Static site
@@ -30,7 +30,7 @@ npm run check    # 类型检查
 - `src/data/site.ts`：链接/近况/装备/友链等数据中枢，改内容先改这里
 - `src/content/works/*.md`：作品（新增作品加一个 md 即可，自动生成列表与详情页）
 - `src/pages/`：首页、works、now、uses、photos、playground、about、links、changelog、colophon、404、RSS、llms.txt
-- `src/styles/global.css`：设计 tokens 与全站样式（深色科技像素风 + 蓝紫粉渐变）
+- `src/styles/global.css`：设计 tokens 与全站样式（浅蓝白玻璃 + 蓝紫点缀）
 - `public/`：favicon、OG 图、robots.txt、实验截图（全部本地资产，无第三方热链）
 
 ## 待补

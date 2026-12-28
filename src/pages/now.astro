@@ -7,7 +7,7 @@ import { now } from '../data/site';
     <p class="en" style="font-family:var(--font-sub);letter-spacing:.22em;color:var(--accent);font-weight:600;">NOW</p>
     <h1>近况</h1>
     <p class="lede">我现在在做什么——一张会过期的快照，定期更新。</p>
-    <p class="updated">最后更新：{now.updated} · 珠海</p>
+    <p class="updated">最后更新：{now.updated} <span id="nowAge" data-updated={now.updated}></span> · 珠海</p>
   </div>
   <section class="block wrap" style="padding-top:24px;">
     <div class="grid-2">
@@ -21,3 +21,12 @@ import { now } from '../data/site';
     <p style="color:var(--ink-3);font-size:14px;margin-top:22px;">/now 页面的灵感来自 <a href="https://nownownow.com/" target="_blank" rel="noopener noreferrer">nownownow.com</a>。</p>
   </section>
 </Base>
+
+<script>
+  // 距上次更新天数：打开页面时算，超 30 天提示可能过期
+  const el = document.getElementById('nowAge');
+  if (el?.dataset.updated) {
+    const days = Math.floor((Date.now() - new Date(el.dataset.updated + 'T00:00:00+08:00').getTime()) / 86400000);
+    el.textContent = days <= 0 ? '（今天）' : `（${days} 天前${days > 30 ? '，可能已过期' : ''}）`;
+  }
+</script>

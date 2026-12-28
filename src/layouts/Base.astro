@@ -1,13 +1,8 @@
 ---
 // 全站布局：SEO/主题防闪烁/导航/命令面板/微信弹窗/toast 都在这里
-import '@fontsource/orbitron/latin-700.css';
-import '@fontsource/orbitron/latin-800.css';
-import '@fontsource/rajdhani/latin-600.css';
-import '@fontsource/rajdhani/latin-700.css';
-import '@fontsource/jetbrains-mono/latin-400.css';
-import '@fontsource/jetbrains-mono/latin-700.css';
-import '@fontsource/dotgothic16/latin-400.css';
 import '../styles/global.css';
+import '../styles/tailwind.css'; // Tailwind v4 只供玻璃岛（无 preflight）
+import GlassHeader from '../components/GlassHeader';
 import Icon from '../components/Icon.astro';
 import { ClientRouter } from 'astro:transitions';
 import { site, socials, emails } from '../data/site';
@@ -46,6 +41,15 @@ const current = Astro.url.pathname;
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="alternate" type="application/rss+xml" title="Ethan Liang 更新" href="/rss.xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
+    {/* JSON-LD：让搜索引擎识别本人（Person + WebSite） */}
+    <script type="application/ld+json" is:inline set:html={JSON.stringify({
+      '@context': 'https://schema.org',
+      '@graph': [
+        { '@type': 'Person', name: '梁铭恩', alternateName: 'Ethan Liang', url: site.url,
+          jobTitle: '研发 QA / 个人开发者', sameAs: socials.map((x) => x.url) },
+        { '@type': 'WebSite', name: 'Ethan Liang · 梁铭恩', url: site.url, inLanguage: 'zh-CN' },
+      ],
+    })} />
     <ClientRouter />
     <!-- Speculation Rules：同站链接预渲染，不支持则忽略 -->
     <script type="speculationrules" is:inline>
@@ -66,26 +70,23 @@ const current = Astro.url.pathname;
     <a class="skip-link" href="#main">跳到主要内容</a>
     <div class="scroll-progress" aria-hidden="true"></div>
     <div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
+    <div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
     <header class="site-header">
       <div class="wrap nav">
         <a class="brand" href="/" aria-label="Ethan Liang 首页">
           <span class="brand-dot" aria-hidden="true"></span>
           <span>Ethan</span><span class="brand-cn">梁铭恩</span>
         </a>
+        <GlassHeader current={current} client:load />
+        <button class="cmd-btn" id="cmdOpen" type="button" aria-haspopup="dialog">
+          <kbd>⌘ K</kbd>
+        </button>
+        {/* 手机菜单面板（实底，修真机透底 bug）；无 JS 时作纯链接导航降级 */}
         <nav class="nav-links" id="navLinks" aria-label="主导航">
           {nav.map((item) => (
             <a href={item.href} aria-current={current === item.href ? 'page' : undefined}>{item.label}</a>
           ))}
         </nav>
-        <button class="cmd-btn" id="cmdOpen" type="button" aria-haspopup="dialog">
-          <kbd>⌘ K</kbd>
-        </button>
-        <button class="icon-btn" id="themeToggle" type="button" aria-label="切换明暗主题">
-          <Icon name="i-sun" size={20} />
-        </button>
-        <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="navLinks">
-          <Icon name="i-menu" size={20} />
-        </button>
       </div>
     </header>
 
@@ -113,9 +114,13 @@ const current = Astro.url.pathname;
           <div>
             <h3>联系</h3>
             <div class="footer-links">
-              {socials.slice(0, 3).map((s) => (
-                <a href={s.url} target="_blank" rel="noopener noreferrer">{s.name}</a>
-              ))}
+              <div class="footer-socials">
+                {socials.map((s) => (
+                  <a href={s.url} target="_blank" rel="noopener noreferrer" aria-label={s.name} title={s.name}>
+                    <span class={`brand-tile sm tile-${s.icon}`}><Icon name={s.icon} size={20} /></span>
+                  </a>
+                ))}
+              </div>
               {emails.map((e) => (
                 <a href="#" data-copy-email={e.address}>{e.label}（点击复制）</a>
               ))}
@@ -123,7 +128,8 @@ const current = Astro.url.pathname;
           </div>
         </div>
         <div class="footer-bottom">
-          <span>© 2026 Ethan Liang</span>
+          <span>© 2026 Ethan Liang · All Rights Reserved</span>
+          <span>最后更新 2026-12-28</span>
           <span>本站由 Astro 构建，部署于 Altare</span>
           <a href="/colophon/">Colophon</a>
           <a href="/rss.xml">RSS</a>
@@ -155,30 +161,31 @@ const current = Astro.url.pathname;
       </div>
     </dialog>
 
+
+    {/* 个人介绍弹窗：旧站 RECONFIGURATION 视觉（扫描线/加载环/进度条），内容为真实档案 */}
+    <dialog class="sheet profile-sheet" id="profileDialog" aria-labelledby="profileTitle">
+      <button class="icon-btn sheet-close" id="profileClose" type="button" aria-label="关闭">
+        <Icon name="i-x" size={18} />
+      </button>
+      <div class="sheet-body profile-body">
+        <p class="en">RECONFIGURATION</p>
+        <div class="load-ring" aria-hidden="true"></div>
+        <h2 id="profileTitle">梁铭恩 · Ethan</h2>
+        <p>生物技术本科（齐齐哈尔大学 2022–2026），横琴济恩药业研发 QA。业余做交互式网页、数据可视化与街头摄影，家里有一只老年黑色拉布拉多。</p>
+        <div class="load-bar" aria-hidden="true"><i></i></div>
+        <p class="profile-meta">PROFILE LOADED · 珠海 · 横琴</p>
+        <a class="btn primary" href="/about/">完整介绍</a>
+      </div>
+    </dialog>
+
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
     <script>
     // View Transitions 换页后 DOM 被替换，交互绑定需在 astro:page-load 重跑
     function initPage() {
-        // ---- 主题切换（持久化） ----
-        const root = document.documentElement;
-        document.getElementById('themeToggle')?.addEventListener('click', () => {
-          const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
-          root.dataset.theme = next;
-          try { localStorage.setItem('theme', next); } catch {}
-        });
-
-        // ---- 移动端菜单 ----
-        const menuBtn = document.getElementById('menuBtn');
+        // ---- 移动端菜单面板：点链接收起（开合按钮在玻璃岛内） ----
         const navLinks = document.getElementById('navLinks');
-        menuBtn?.addEventListener('click', () => {
-          const open = navLinks?.classList.toggle('open');
-          menuBtn.setAttribute('aria-expanded', String(Boolean(open)));
-        });
-        navLinks?.addEventListener('click', () => {
-          navLinks.classList.remove('open');
-          menuBtn?.setAttribute('aria-expanded', 'false');
-        });
+        navLinks?.addEventListener('click', () => navLinks.classList.remove('open'));
 
         // ---- Toast ----
         const toast = document.getElementById('toast');
@@ -225,20 +232,20 @@ const current = Astro.url.pathname;
         const input = document.getElementById('paletteInput') as HTMLInputElement | null;
         const list = document.getElementById('paletteList');
         const commands = [
-          { label: '首页', hint: '/', href: '/' },
-          { label: '作品', hint: '/works', href: '/works/' },
-          { label: '近况 Now', hint: '/now', href: '/now/' },
-          { label: '装备 Uses', hint: '/uses', href: '/uses/' },
-          { label: '摄影 Photos', hint: '/photos', href: '/photos/' },
-          { label: '实验场 Playground', hint: '/playground', href: '/playground/' },
-          { label: '关于 About', hint: '/about', href: '/about/' },
-          { label: '友链 Links', hint: '/links', href: '/links/' },
-          { label: '更新日志', hint: '/changelog', href: '/changelog/' },
-          { label: 'GMP 交互式全库', hint: '作品', href: '/works/gmp/' },
-          { label: '太阳系与银河可视化', hint: '作品', href: '/works/galaxy/' },
-          { label: 'day-news 日报', hint: '作品', href: '/works/day-news/' },
-          { label: 'GitHub', hint: '外链', href: 'https://github.com/EthanLiang21' },
-          { label: '切换明暗主题', hint: '动作', action: 'theme' },
+          { label: '首页', kw: 'shouye home sy', hint: '/', href: '/' },
+          { label: '作品', kw: 'zuopin works zp', hint: '/works', href: '/works/' },
+          { label: '近况 Now', kw: 'jinkuang now jk', hint: '/now', href: '/now/' },
+          { label: '装备 Uses', kw: 'zhuangbei uses zb', hint: '/uses', href: '/uses/' },
+          { label: '摄影 Photos', kw: 'sheying photos sy photo', hint: '/photos', href: '/photos/' },
+          { label: '实验场 Playground', kw: 'shiyanchang playground syc play', hint: '/playground', href: '/playground/' },
+          { label: '关于 About', kw: 'guanyu about gy', hint: '/about', href: '/about/' },
+          { label: '友链 Links', kw: 'youlian links yl', hint: '/links', href: '/links/' },
+          { label: '更新日志', kw: 'gengxin changelog gxrz', hint: '/changelog', href: '/changelog/' },
+          { label: 'GMP 交互式全库', kw: 'gmp yaojian fagui', hint: '作品', href: '/works/gmp/' },
+          { label: '太阳系与银河可视化', kw: 'taiyangxi galaxy solar tyx', hint: '作品', href: '/works/galaxy/' },
+          { label: 'day-news 日报', kw: 'daynews ribao xinwen', hint: '作品', href: '/works/day-news/' },
+          { label: 'GitHub', kw: 'github code', hint: '外链', href: 'https://github.com/EthanLiang21' },
+          { label: '切换明暗主题', kw: 'zhuti theme dark light qhzt', hint: '动作', action: 'theme' },
         ];
         let selected = 0;
         let visible = commands;
@@ -280,9 +287,26 @@ const current = Astro.url.pathname;
             if (pal?.open) pal.close(); else document.getElementById('cmdOpen')?.click();
           }
         }); }
+        // 模糊匹配：子串优先，其次子序列（拼音/英文/首字母，如 tyx→太阳系、jk→近况）
+        function fuzzyScore(q: string, text: string) {
+          if (!q) return 1;
+          const idx = text.indexOf(q);
+          if (idx >= 0) return 100 - idx;
+          let ti = 0;
+          for (const ch of q) {
+            ti = text.indexOf(ch, ti);
+            if (ti < 0) return 0;
+            ti++;
+          }
+          return 10;
+        }
         input?.addEventListener('input', () => {
-          const q = input.value.trim().toLowerCase();
-          visible = commands.filter((c) => (c.label + c.hint).toLowerCase().includes(q));
+          const q = input.value.trim().toLowerCase().replace(/\s+/g, '');
+          visible = commands
+            .map((c) => ({ c, score: fuzzyScore(q, (c.label + c.hint + (c.kw || '')).toLowerCase().replace(/\s+/g, '')) }))
+            .filter((x) => x.score > 0)
+            .sort((a, b) => b.score - a.score)
+            .map((x) => x.c);
           selected = 0;
           renderPalette();
         });
@@ -309,6 +333,14 @@ const current = Astro.url.pathname;
           revealEls.forEach((el) => el.classList.add('in'));
         }
 
+        // ---- 个人介绍弹窗 ----
+        const profile = document.getElementById('profileDialog') as HTMLDialogElement | null;
+        document.querySelectorAll<HTMLElement>('[data-open-profile]').forEach((el) => {
+          el.addEventListener('click', () => profile?.showModal());
+        });
+        document.getElementById('profileClose')?.addEventListener('click', () => profile?.close());
+        profile?.addEventListener('click', (ev) => { if (ev.target === profile) profile.close(); });
+
         // ---- 光标光晕（旧站保留，性能降级：仅精确指针、rAF 节流、transform 位移） ----
         const glow = document.getElementById('cursorGlow');
         if (glow && matchMedia('(pointer: fine)').matches &&
@@ -320,6 +352,8 @@ const current = Astro.url.pathname;
               ticking = true;
               requestAnimationFrame(() => {
                 glow.style.transform = `translate(${gx - 210}px, ${gy - 210}px)`;
+                const dot = document.getElementById('cursorDot');
+                if (dot) { dot.style.transform = `translate(${gx - 4}px, ${gy - 4}px)`; dot.style.opacity = '1'; }
                 glow.style.opacity = '1';
                 ticking = false;
               });

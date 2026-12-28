@@ -1,0 +1,4 @@
+/* Tailwind v4 只为玻璃岛引入：不带 preflight，避免重置现有 global.css */
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));

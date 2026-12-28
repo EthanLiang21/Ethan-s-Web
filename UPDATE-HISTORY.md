@@ -1,6 +1,13 @@
 # 更新历史
 
-## beta1.0（2026-12-28）
+## beta1.1（候选，未发布，2026-12-28）
+
+- 液态玻璃（官方组件原文安装）：顶部 GlassTabBar 透镜导航、主题/汉堡 GlassButton 圆钮、兴趣卡 GlassCard 非 live、音乐三平台玻璃按钮。
+- 音乐卡完整恢复：QQ 音乐 / Apple Music / Spotify Favorite Songs 三歌单（真实品牌 logo）、R&B/ROCK/JAZZ/LO-FI 标签、EQ 动画、黑胶唱片。
+- 对照旧站恢复 18 组误判删除元素（引导语/英文小标/B站入口/速通挑战中/AI 英文副标/GMP chips/页脚社交 logo/RECONFIGURATION 弹窗/光标圆点/动效/锚点/Hero 呼吸点等），品牌 logo 更新现行版并按品牌色区分。
+- 修手机菜单透底；JSON-LD、⌘K 拼音模糊匹配、Now 日期自动算天数、字体只留 woff2。
+
+## beta1.1（候选，未发布，2026-12-28）
 
 - 从单文件 HTML 重构为 Astro + TypeScript 工程，静态输出部署 Altare，绑定域名 ethanliang.is-a.dev（审核中）。
 - 新增页面：作品列表与详情（问题—过程—结果 + 交互图解）、Now、Uses、Photos、Playground、Links、Changelog、Colophon、404；RSS、llms.txt、sitemap。

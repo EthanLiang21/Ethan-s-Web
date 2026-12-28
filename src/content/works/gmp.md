@@ -1,12 +1,12 @@
 ---
 title: GMP 交互式全库
 summary: 《药品生产质量管理规范》正文与 16 个配套附录的交互式网页，1,311 条条款逐字复现，配三级层级搜索与定位。
-tags: [药品质量, 法规, 交互文档]
+tags: [FEATURED, GMP, 单文件]
 year: '2026'
 featured: true
 order: 1
 links:
-  - label: 打开网站
+  - label: 打开 GMP 网站
     url: https://ethanliang21.github.io/-GMP-beta0.1-/
   - label: GitHub 仓库
     url: https://github.com/EthanLiang21/-GMP-beta0.1-

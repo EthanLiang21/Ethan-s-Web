@@ -1,6 +1,6 @@
 {
   "name": "ethan-web",
-  "version": "1.0.0-beta.1",
+  "version": "1.1.0-beta.1",
   "private": true,
   "type": "module",
   "scripts": {
@@ -8,22 +8,31 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "lint": "oxlint src"
+    "lint": "oxlint src scripts"
   },
   "dependencies": {
+    "@astrojs/react": "^7.1.11",
     "@astrojs/sitemap": "^3.7.8",
     "@fontsource/dotgothic16": "^6.0.0",
     "@fontsource/jetbrains-mono": "^6.0.1",
     "@fontsource/orbitron": "^5.2.0",
     "@fontsource/rajdhani": "^5.2.0",
+    "@ui-sdk/core": "0.1.0-beta.13",
+    "@ui-sdk/react": "0.1.0-beta.13",
     "astro": "^7.5.3",
     "leafer-ui": "^2.3.6",
-    "ola": "^1.2.2"
+    "ola": "^1.2.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "oxlint": "^1.99.0",
     "puppeteer-core": "^26.3.0",
+    "tailwindcss": "^4.3.5",
     "typescript": "^5.9.0"
   }
 }

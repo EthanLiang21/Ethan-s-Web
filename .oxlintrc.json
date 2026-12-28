@@ -1,0 +1,4 @@
+{
+  // 官方液态玻璃组件零改动（红线），其内部警告不计入本站 lint
+  "ignorePatterns": ["src/components/liquid-glass/**"]
+}
