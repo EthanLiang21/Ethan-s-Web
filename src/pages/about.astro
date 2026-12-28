@@ -17,7 +17,7 @@ import { socials, emails, places } from '../data/site';
       <h2>生活</h2>
       <p>常住珠海，活动范围主要是{places.join('、')}。家里有一只老年黑色拉布拉多，关注它的营养与生活质量；也关心母亲用 Apple Watch 做健康监测。</p>
       <h2>这个网站</h2>
-      <p>本站从单文件 HTML 重构为 Astro 工程，部署在自己的服务器上、绑定自己的域名。它既是名片，也是实验场：<a href="/now/">近况</a>、<a href="/uses/">装备</a>、<a href="/playground/">实验</a>都在这里持续更新。</p>
+      <p>本站从单文件 HTML 重构为 Astro 工程，部署在自己的服务器上，自己的域名申请审核中。它既是名片，也是实验场：<a href="/now/">近况</a>、<a href="/uses/">装备</a>、<a href="/playground/">实验</a>都在这里持续更新。</p>
       <h2>联系</h2>
       <p>邮箱点击复制：{emails.map((e, i) => (<>{i > 0 && '、'}<a href="#" data-copy-email={e.address}>{e.address}</a></>))}。也可以在下面找到我。</p>
     </div>

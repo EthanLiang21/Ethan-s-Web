@@ -122,20 +122,22 @@ a:hover { text-decoration: underline; }
 /* ---------- 悬浮胶囊导航（旧站标志，玻璃只用于导航/控件） ---------- */
 .site-header { position: sticky; top: 14px; z-index: 100; }
 .nav {
-  display: flex; align-items: center; gap: 8px; min-height: 60px;
-  /* beta1.1：整条胶囊由液态玻璃件组成（TabBar+圆钮），容器本身透明去双层玻璃；
-     红线：nav 容器不加左右 padding */
-  position: relative;
-}
-.brand, .cmd-btn {
+  display: flex; align-items: center; gap: 4px;
+  /* beta1.1.1：整条 header 一个统一玻璃胶囊，包裹品牌+导航+主题钮+⌘K，三段一体 */
+  position: relative; padding: 6px;
   background: var(--glass); border: 1px solid var(--line); border-radius: 999px;
-  backdrop-filter: blur(18px) saturate(1.6);
-  -webkit-backdrop-filter: blur(18px) saturate(1.6);
-  box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(255,255,255,.12);
+  backdrop-filter: blur(20px) saturate(1.6);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(255,255,255,.14), inset 0 -1px 0 rgba(255,255,255,.04);
 }
-.brand { padding: 8px 18px; min-height: 54px; }
-.glass-nav-wrap { margin-left: auto; }
-.glass-round-btn { width: 48px !important; padding-inline: 0 !important; flex: none; }
+.brand, .cmd-btn { background: transparent; border: 0; border-radius: 999px; box-shadow: none; }
+.brand { padding: 0 14px; min-height: 44px; }
+.brand:hover, .cmd-btn:hover { background: var(--accent-soft); }
+/* 官方 TabBar 固定 62px 高/86px 宽一格过大，整件缩放精致化（不改官方文件）；
+   0.82 后高 ≈51px、tab 触控高 ≈44px、图标 28→23px */
+.glass-nav-wrap { margin-inline: auto; width: 437px; height: 51px; display: flex; align-items: center; justify-content: center; flex: none; }
+.glass-nav-wrap > div { transform: scale(.82); transform-origin: center; flex: none; }
+.glass-round-btn { width: 44px !important; height: 44px !important; padding-inline: 0 !important; flex: none; }
 .glass-menu-btn { display: none !important; }
 /* 无 preflight 时 UA button 底色漏进玻璃岛，作用域重置（不改官方组件文件） */
 .glass-nav-wrap button, .glass-round-btn { font: inherit; }
@@ -154,7 +156,7 @@ a:hover { text-decoration: underline; }
 .bento > * { min-height: 100%; }
 .brand {
   display: inline-flex; align-items: center; gap: 10px; color: var(--ink);
-  min-height: 44px; padding: 0 4px; font-family: var(--font-mono);
+  min-height: 44px; padding: 0 14px; font-family: var(--font-mono);
   font-weight: 700; letter-spacing: .06em; font-size: 16px; white-space: nowrap;
 }
 .brand:hover { text-decoration: none; }
@@ -186,11 +188,11 @@ html.js .nav-links { display: none; } /* JS 时桌面用玻璃 TabBar，面板�
 .icon-btn:hover { color: var(--ink); border-color: var(--purple); }
 .cmd-btn {
   display: inline-flex; align-items: center; gap: 7px; min-height: 44px;
-  padding: 0 16px; border-radius: 999px; border: 1px solid var(--line);
-  background: var(--surface); color: var(--ink-2); cursor: pointer;
+  padding: 0 14px; border-radius: 999px; border: 0;
+  background: transparent; color: var(--ink-2); cursor: pointer;
   font-family: var(--font-mono); font-size: 14px; font-weight: 700;
 }
-.cmd-btn:hover { border-color: var(--purple); color: var(--ink); }
+.cmd-btn:hover { color: var(--ink); }
 .cmd-btn kbd { font-family: var(--font-mono); font-size: 13px; }
 .menu-btn { display: none; }
 @media (max-width: 900px) {
@@ -315,7 +317,7 @@ html.js .reveal.in { opacity: 1; transform: none; }
   font-family: var(--font-pixel); font-size: 13px; letter-spacing: .14em;
   color: var(--ink-3); white-space: nowrap;
 }
-.hero-side { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 40px; }
+.hero-side { display: grid; grid-template-columns: 1.4fr 1fr; /* beta1.1.1 删重复 LO-FI 小卡后两卡补位 */ gap: 16px; margin-top: 40px; }
 .now-card { padding: 22px; }
 .now-card h2, .now-card h3, .mini-card h3 { margin: 0 0 8px; font-size: 16px; }
 .now-card p { margin: 0; color: var(--ink-2); font-size: 15px; }
@@ -433,7 +435,7 @@ html.js .reveal.in { opacity: 1; transform: none; }
   background: radial-gradient(ellipse, rgba(169,123,255,.16), transparent 70%);
   pointer-events: none;
 }
-.footer-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 28px; padding: 44px 0 28px; position: relative; }
+.footer-grid { display: grid; grid-template-columns: 1.6fr 1fr; gap: 28px; padding: 44px 0 28px; position: relative; }
 @media (max-width: 760px) { .footer-grid { grid-template-columns: 1fr; } }
 .site-footer h3 { margin: 0 0 12px; font-size: 14px; font-family: var(--font-pixel); letter-spacing: .16em; color: var(--accent-2); text-transform: uppercase; }
 .site-footer p { color: var(--ink-2); font-size: 14px; margin: 0; }
@@ -586,12 +588,20 @@ dialog.sheet { position: relative; }
 .profile-body { position: relative; overflow: hidden; text-align: center; }
 .profile-body::before { content: ""; position: absolute; inset: 0; pointer-events: none;
   background: repeating-linear-gradient(180deg, transparent 0 3px, rgba(140,160,255,.05) 3px 4px); }
-.load-ring { width: 54px; height: 54px; margin: 14px auto; border-radius: 50%;
-  border: 3px solid var(--line); border-top-color: var(--purple); animation: vinyl-spin 1.2s linear infinite; }
-.load-bar { height: 6px; border-radius: 3px; background: var(--surface); overflow: hidden; margin: 16px 0 8px; }
-.load-bar i { display: block; height: 100%; width: 40%; border-radius: 3px; background: var(--grad);
-  animation: load-slide 1.6s ease-in-out infinite alternate; }
-@keyframes load-slide { from { transform: translateX(-60%);} to { transform: translateX(210%);} }
+/* Animoji 完整头像：透明底整头露出，不套圆框不裁切 */
+.profile-avatar { margin: 10px auto 6px; display: grid; place-items: center; }
+.profile-avatar img { height: 122px; width: auto; display: block;
+  filter: drop-shadow(0 14px 24px rgba(169,123,255,.35)); }
+/* 渐变流体条：玻璃管内冷色调流体单向流动（蓝/青/紫冷色主导，暖粉极小占比点缀平衡），不往返抖动 */
+.load-bar { position: relative; height: 12px; border-radius: 999px; overflow: hidden; margin: 18px 0 10px;
+  background: rgba(255,255,255,.06); border: 1px solid var(--line-strong);
+  box-shadow: inset 0 2px 6px rgba(0,0,0,.35), inset 0 -1px 0 rgba(255,255,255,.12); }
+.load-bar i { display: block; height: 100%; width: 100%; border-radius: 999px;
+  background: linear-gradient(90deg,#1e40af 0%,#2563eb 20%,#0ea5e9 40%,#22d3ee 55%,#38bdf8 68%,#3b82f6 80%,#6366f1 89%,#a97bff 94%,#e879c6 97%,#1e40af 100%);
+  background-size: 200% 100%; animation: fluid-flow 3.2s linear infinite; }
+.load-bar::after { content: ""; position: absolute; inset: 1px 2px auto; height: 45%; border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,.05)); pointer-events: none; }
+@keyframes fluid-flow { from { background-position: 0% 0; } to { background-position: -200% 0; } }
 .profile-meta { font-family: var(--font-mono); font-size: 12px; color: var(--ink-3); letter-spacing: .12em; }
 /* 光标圆点（旧站恢复，与光晕同行） */
 .cursor-dot { position: fixed; top: 0; left: 0; width: 8px; height: 8px; border-radius: 50%;
@@ -615,14 +625,11 @@ dialog.sheet { position: relative; }
   font-size: 12px; font-family: var(--font-mono); color: var(--accent-2); opacity: 0; transition: opacity .2s; pointer-events: none; }
 .email-tip:hover::after, .email-tip:focus-visible::after { opacity: 1; }
 @media (prefers-reduced-motion: reduce) {
-  .vinyl, .load-ring, .load-bar i, .live-dot, .hero h1:hover .line-grad, .work-card:hover::before { animation: none; }
+  .vinyl, .load-bar i, .live-dot, .hero h1:hover .line-grad, .work-card:hover::before { animation: none; }
 }
 
 /* ---------- beta1.1 区域品牌风格区分（淡主题色，只留在该卡/该件内） ---------- */
-/* 顶部：整条胶囊后加模糊底衬，防滚动内容透过件间隙串字 */
-.nav::before { content: ""; position: absolute; inset: -8px 0; border-radius: 999px; z-index: -1;
-  background: color-mix(in oklch, var(--bg) 82%, transparent);
-  backdrop-filter: blur(16px) saturate(1.5); -webkit-backdrop-filter: blur(16px) saturate(1.5); }
+/* 顶部统一胶囊底衬已并入 .nav 本体（beta1.1.1），不再用 ::before */
 
 /* 音乐三平台：QQ绿 / Apple红粉 / Spotify黑绿 */
 .music-link-btn { color: var(--ink); font-weight: 700; gap: 8px; }
@@ -654,7 +661,16 @@ dialog.sheet { position: relative; }
   background: linear-gradient(120deg, rgba(0,174,236,.16), rgba(251,114,153,.16)); }
 .bili-entry:hover { text-decoration: none; border-color: #fb7299; }
 .tile-b-bilibili { background: linear-gradient(135deg, rgba(0,174,236,.35), rgba(251,114,153,.35)); }
-.tile-b-x, .tile-b-github { background: rgba(255,255,255,.10); }
+.tile-b-x, .tile-b-github { background: rgba(255,255,255,.12); border: 1px solid var(--line-strong); }
+/* GitHub/X 黑标在深色下改白标高对比，浅色恢复黑标 */
+.tile-b-x svg path, .tile-b-github svg path { fill: #fff; }
+[data-theme="light"] .tile-b-x, [data-theme="light"] .tile-b-github { background: rgba(20,22,42,.06); }
+[data-theme="light"] .tile-b-x svg path, [data-theme="light"] .tile-b-github svg path { fill: #14162a; }
+/* 联系区左列邮箱/微信降一档，不喧宾夺主（右列社交保持原大小） */
+.contact-left .link-row { min-height: 52px; padding: 8px 14px; gap: 12px; }
+.contact-left .brand-tile { width: 36px; height: 36px; border-radius: 11px; }
+.contact-left .name { font-size: 14px; }
+.contact-left .desc { font-size: 12px; }
 .tile-b-linkedin { background: rgba(10,102,194,.30); }
 .tile-b-instagram { background: linear-gradient(135deg, rgba(249,206,52,.35), rgba(238,42,123,.35), rgba(98,40,215,.35)); }
 .tile-b-spotify { background: rgba(30,215,96,.28); }
@@ -750,3 +766,16 @@ a:hover .brand-tile, a:focus-visible .brand-tile { transform: translateY(-2px); 
   .card-game:hover .pixel-row i, .bili-tv svg, .cursor-blink, .woof { animation: none; }
   .danmaku { display: none; }
 }
+
+/* 浅色主题对比度修复（beta1.1.1）：玻璃件文字主题感知，防白字白底 */
+[data-theme="light"] .glass-nav-wrap button { color: var(--ink) !important; }
+[data-theme="light"] .glass-round-btn { color: var(--ink) !important; }
+[data-theme="light"] .glass-interest-card { color: var(--ink) !important; }
+[data-theme="light"] .glass-interest-card h3 { color: var(--ink); }
+[data-theme="light"] .glass-interest-card p { color: var(--ink-2); }
+[data-theme="light"] .music-link-btn { color: var(--ink) !important; }
+[data-theme="light"] .mini-links a { color: var(--ink); }
+[data-theme="light"] .genre-tags span { color: var(--ink-2); border-color: var(--line-strong); }
+[data-theme="light"] .nav { background: rgba(247,248,252,.78); }
+[data-theme="light"] .brand, [data-theme="light"] .cmd-btn { color: var(--ink); }
+[data-theme="light"] .card-dog, [data-theme="light"] .bento .card { color: var(--ink); }

@@ -111,21 +111,6 @@ const current = Astro.url.pathname;
               <a href="/changelog/">更新日志</a>
             </div>
           </nav>
-          <div>
-            <h3>联系</h3>
-            <div class="footer-links">
-              <div class="footer-socials">
-                {socials.map((s) => (
-                  <a href={s.url} target="_blank" rel="noopener noreferrer" aria-label={s.name} title={s.name}>
-                    <span class={`brand-tile sm tile-${s.icon}`}><Icon name={s.icon} size={20} /></span>
-                  </a>
-                ))}
-              </div>
-              {emails.map((e) => (
-                <a href="#" data-copy-email={e.address}>{e.label}（点击复制）</a>
-              ))}
-            </div>
-          </div>
         </div>
         <div class="footer-bottom">
           <span>© 2026 Ethan Liang · All Rights Reserved</span>
@@ -169,7 +154,7 @@ const current = Astro.url.pathname;
       </button>
       <div class="sheet-body profile-body">
         <p class="en">RECONFIGURATION</p>
-        <div class="load-ring" aria-hidden="true"></div>
+        <div class="profile-avatar"><img src="/images/animoji.webp" alt="梁铭恩 Animoji" width="397" height="501" loading="lazy" /></div>
         <h2 id="profileTitle">梁铭恩 · Ethan</h2>
         <p>生物技术本科（齐齐哈尔大学 2022–2026），横琴济恩药业研发 QA。业余做交互式网页、数据可视化与街头摄影，家里有一只老年黑色拉布拉多。</p>
         <div class="load-bar" aria-hidden="true"><i></i></div>
