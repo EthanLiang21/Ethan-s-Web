@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { socials } from '../data/site';
+const ig = socials.find((s) => s.name === 'Instagram');
+const bili = socials.find((s) => s.name === 'Bilibili');
+---
+<Base title="摄影 Photos · Ethan Liang" description="梁铭恩 Ethan 的街头摄影：iPhone 13 Pro 与飓风相机 2.0。" path="/photos/">
+  <div class="wrap page-hero">
+    <p class="en" style="font-family:var(--font-sub);letter-spacing:.22em;color:var(--accent);font-weight:600;">PHOTOS</p>
+    <h1>街头摄影</h1>
+    <p class="lede">iPhone 13 Pro · 飓风相机 2.0，随手拍出电影感。常拍珠海、澳门的街角与夜色。</p>
+  </div>
+  <section class="block wrap" style="padding-top:24px;">
+    <div class="card mini-card" style="max-width:760px;">
+      <h3><Icon name="i-aperture" size={18} /> 精选照片整理中</h3>
+      <p>这里只放我亲自选的照片，不拿图库图充数。选图完成前，先去我的公开渠道看：</p>
+      <div class="work-links" style="margin-top:14px;">
+        {ig && <a href={ig.url} target="_blank" rel="noopener noreferrer">Instagram <Icon name="i-external" size={15} /></a>}
+        {bili && <a href={bili.url} target="_blank" rel="noopener noreferrer">Bilibili <Icon name="i-external" size={15} /></a>}
+      </div>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { friendLinks } from '../data/site';
+---
+<Base title="友链 Links · Ethan Liang" description="梁铭恩 Ethan 常读的网站与个人站参考。" path="/links/">
+  <div class="wrap page-hero">
+    <p class="en" style="font-family:var(--font-sub);letter-spacing:.22em;color:var(--accent);font-weight:600;">LINKS</p>
+    <h1>友链</h1>
+    <p class="lede">常读的站与个人网站参考，单向推荐。</p>
+  </div>
+  <section class="block wrap" style="padding-top:24px;">
+    <div class="link-list" style="max-width:820px;">
+      {friendLinks.map((l) => (
+        <a class="card link-row" href={l.url} target="_blank" rel="noopener noreferrer">
+          <span class="grow"><span class="name">{l.name}</span><br /><span class="desc">{l.desc}</span></span>
+          <Icon name="i-external" size={16} />
+        </a>
+      ))}
+    </div>
+  </section>
+</Base>

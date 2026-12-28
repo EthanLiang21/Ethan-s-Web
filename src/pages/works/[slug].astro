@@ -1,0 +1,31 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import Diagram from '../../components/Diagram.astro';
+import { getCollection, render } from 'astro:content';
+export async function getStaticPaths() {
+  const works = await getCollection('works');
+  return works.map((w) => ({ params: { slug: w.id }, props: { work: w } }));
+}
+const { work } = Astro.props;
+const { Content } = await render(work);
+---
+<Base title={`${work.data.title} · Ethan Liang`} description={work.data.summary} path={`/works/${work.id}/`}>
+  <div class="wrap page-hero">
+    <p><a href="/works/">← 全部作品</a></p>
+    <h1>{work.data.title}</h1>
+    <p class="lede">{work.data.summary}</p>
+    <div class="tag-row" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;">
+      <span class="chip">{work.data.year}</span>
+      {work.data.tags.map((t) => <span class="chip">{t}</span>)}
+    </div>
+    <div class="work-links" style="margin-top:18px;">
+      {work.data.links.map((l) => (
+        <a href={l.url} target="_blank" rel="noopener noreferrer">{l.label} <Icon name="i-external" size={15} /></a>
+      ))}
+    </div>
+  </div>
+  <section class="block wrap" style="padding-top:20px;">
+    <Diagram slug={work.id} /><div class="prose"><Content /></div>
+  </section>
+</Base>

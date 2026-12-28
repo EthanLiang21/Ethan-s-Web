@@ -1,0 +1,29 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import { getCollection } from 'astro:content';
+const works = (await getCollection('works')).sort((a, b) => a.data.order - b.data.order);
+---
+<Base title="作品 · Ethan Liang" description="梁铭恩 Ethan 的真实作品：GMP 交互式全库、太阳系可视化、day-news 日报与本站。" path="/works/">
+  <div class="wrap page-hero">
+    <p class="en" style="font-family:var(--font-sub);letter-spacing:.22em;color:var(--accent);font-weight:600;">WORK</p>
+    <h1>作品</h1>
+    <p class="lede">全部真实上线。每个作品点进去有问题—过程—结果的完整叙事。</p>
+  </div>
+  <section class="block wrap" style="padding-top:28px;">
+    <div class="works-grid">
+      {works.map((w) => (
+        <article class="card work-card reveal">
+          <div class="tag-row"><span class="chip">{w.data.year}</span>{w.data.tags.map((t) => <span class="chip">{t}</span>)}</div>
+          <h3><a href={`/works/${w.id}/`}>{w.data.title}</a></h3>
+          <p>{w.data.summary}</p>
+          <div class="work-links">
+            {w.data.links.map((l) => (
+              <a href={l.url} target="_blank" rel="noopener noreferrer">{l.label} <Icon name="i-external" size={15} /></a>
+            ))}
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+</Base>

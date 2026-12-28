@@ -1,0 +1,334 @@
+---
+// 全站布局：SEO/主题防闪烁/导航/命令面板/微信弹窗/toast 都在这里
+import '@fontsource/orbitron/latin-700.css';
+import '@fontsource/orbitron/latin-800.css';
+import '@fontsource/rajdhani/latin-600.css';
+import '@fontsource/rajdhani/latin-700.css';
+import '@fontsource/jetbrains-mono/latin-400.css';
+import '@fontsource/jetbrains-mono/latin-700.css';
+import '@fontsource/dotgothic16/latin-400.css';
+import '../styles/global.css';
+import Icon from '../components/Icon.astro';
+import { ClientRouter } from 'astro:transitions';
+import { site, socials, emails } from '../data/site';
+
+interface Props { title?: string; description?: string; path?: string }
+const { title = site.title, description = site.description, path = '/' } = Astro.props;
+const canonical = new URL(path, site.url).href;
+const nav = [
+  { href: '/', label: '首页' },
+  { href: '/works/', label: '作品' },
+  { href: '/now/', label: '近况' },
+  { href: '/uses/', label: '装备' },
+  { href: '/photos/', label: '摄影' },
+  { href: '/about/', label: '关于' },
+];
+const current = Astro.url.pathname;
+---
+
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#eef0f7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#050508" media="(prefers-color-scheme: dark)" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Ethan Liang" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL('/og.png', site.url).href} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="alternate" type="application/rss+xml" title="Ethan Liang 更新" href="/rss.xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <ClientRouter />
+    <!-- Speculation Rules：同站链接预渲染，不支持则忽略 -->
+    <script type="speculationrules" is:inline>
+      {"prerender":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}
+    </script>
+    {/* 主题判定提前到 head 防闪烁；首访默认深色（本站 identity），用户切换后记住选择 */}
+    <script is:inline>
+      (function () {
+        var saved = null;
+        try { saved = localStorage.getItem('theme'); } catch (e) {}
+        var theme = saved || 'dark';
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.classList.add('js');
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到主要内容</a>
+    <div class="scroll-progress" aria-hidden="true"></div>
+    <div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
+    <header class="site-header">
+      <div class="wrap nav">
+        <a class="brand" href="/" aria-label="Ethan Liang 首页">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span>Ethan</span><span class="brand-cn">梁铭恩</span>
+        </a>
+        <nav class="nav-links" id="navLinks" aria-label="主导航">
+          {nav.map((item) => (
+            <a href={item.href} aria-current={current === item.href ? 'page' : undefined}>{item.label}</a>
+          ))}
+        </nav>
+        <button class="cmd-btn" id="cmdOpen" type="button" aria-haspopup="dialog">
+          <kbd>⌘ K</kbd>
+        </button>
+        <button class="icon-btn" id="themeToggle" type="button" aria-label="切换明暗主题">
+          <Icon name="i-sun" size={20} />
+        </button>
+        <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="navLinks">
+          <Icon name="i-menu" size={20} />
+        </button>
+      </div>
+    </header>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <div class="footer-grid">
+          <div>
+            <h3>Ethan Liang · 梁铭恩</h3>
+            <p>生物技术本科，横琴研发 QA。业余做交互式网页、数据可视化与街头摄影。</p>
+          </div>
+          <nav aria-label="页脚导航">
+            <h3>逛逛</h3>
+            <div class="footer-links">
+              <a href="/works/">作品</a>
+              <a href="/now/">近况 Now</a>
+              <a href="/playground/">实验场</a>
+              <a href="/links/">友链</a>
+              <a href="/changelog/">更新日志</a>
+            </div>
+          </nav>
+          <div>
+            <h3>联系</h3>
+            <div class="footer-links">
+              {socials.slice(0, 3).map((s) => (
+                <a href={s.url} target="_blank" rel="noopener noreferrer">{s.name}</a>
+              ))}
+              {emails.map((e) => (
+                <a href="#" data-copy-email={e.address}>{e.label}（点击复制）</a>
+              ))}
+            </div>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <span>© 2026 Ethan Liang</span>
+          <span>本站由 Astro 构建，部署于 Altare</span>
+          <a href="/colophon/">Colophon</a>
+          <a href="/rss.xml">RSS</a>
+        </div>
+      </div>
+    </footer>
+
+    {/* ⌘K 命令面板：真功能，键盘上下选择、Enter 跳转、Esc 关闭 */}
+    <dialog class="palette" id="palette" aria-label="命令面板">
+      <input id="paletteInput" type="text" placeholder="跳转到页面、作品或联系方式…" autocomplete="off" aria-label="搜索命令" />
+      <ul id="paletteList" role="listbox" aria-label="命令列表"></ul>
+    </dialog>
+
+    {/* 微信弹窗：dialog 语义 + 焦点管理；二维码待 Ethan 提供真图 */}
+    <dialog class="sheet" id="wechatDialog" aria-labelledby="wechatTitle">
+      <button class="icon-btn sheet-close" id="wechatClose" type="button" aria-label="关闭">
+        <Icon name="i-x" size={18} />
+      </button>
+      <div class="sheet-body">
+        <h2 id="wechatTitle">微信联系</h2>
+        {site.wechatQr ? (
+          <img src={site.wechatQr} alt="Ethan 的微信二维码" width="240" height="240" />
+        ) : (
+          <p>微信二维码更新中，先用邮箱或 GitHub 找我吧。</p>
+        )}
+        <button class="btn primary" type="button" data-copy-email={emails[0].address}>
+          复制邮箱 {emails[0].address}
+        </button>
+      </div>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+    // View Transitions 换页后 DOM 被替换，交互绑定需在 astro:page-load 重跑
+    function initPage() {
+        // ---- 主题切换（持久化） ----
+        const root = document.documentElement;
+        document.getElementById('themeToggle')?.addEventListener('click', () => {
+          const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+          root.dataset.theme = next;
+          try { localStorage.setItem('theme', next); } catch {}
+        });
+
+        // ---- 移动端菜单 ----
+        const menuBtn = document.getElementById('menuBtn');
+        const navLinks = document.getElementById('navLinks');
+        menuBtn?.addEventListener('click', () => {
+          const open = navLinks?.classList.toggle('open');
+          menuBtn.setAttribute('aria-expanded', String(Boolean(open)));
+        });
+        navLinks?.addEventListener('click', () => {
+          navLinks.classList.remove('open');
+          menuBtn?.setAttribute('aria-expanded', 'false');
+        });
+
+        // ---- Toast ----
+        const toast = document.getElementById('toast');
+        let toastTimer: number | undefined;
+        function showToast(msg: string) {
+          if (!toast) return;
+          toast.textContent = msg;
+          toast.classList.add('show');
+          clearTimeout(toastTimer);
+          toastTimer = window.setTimeout(() => toast.classList.remove('show'), 2200);
+        }
+
+        // ---- 邮箱点击复制（剪贴板失败有兜底提示） ----
+        document.querySelectorAll<HTMLElement>('[data-copy-email]').forEach((el) => {
+          el.addEventListener('click', async (ev) => {
+            ev.preventDefault();
+            const addr = el.dataset.copyEmail || '';
+            try {
+              await navigator.clipboard.writeText(addr);
+              showToast('邮箱已复制：' + addr);
+            } catch {
+              showToast('复制失败，邮箱是 ' + addr);
+            }
+          });
+        });
+
+        // ---- 微信弹窗（焦点返回触发按钮） ----
+        const wechat = document.getElementById('wechatDialog') as HTMLDialogElement | null;
+        let lastFocus: HTMLElement | null = null;
+        document.querySelectorAll<HTMLElement>('[data-open-wechat]').forEach((el) => {
+          el.addEventListener('click', () => {
+            lastFocus = el;
+            wechat?.showModal();
+          });
+        });
+        document.getElementById('wechatClose')?.addEventListener('click', () => wechat?.close());
+        wechat?.addEventListener('close', () => lastFocus?.focus());
+        wechat?.addEventListener('click', (ev) => {
+          if (ev.target === wechat) wechat.close();
+        });
+
+        // ---- ⌘K 命令面板 ----
+        const palette = document.getElementById('palette') as HTMLDialogElement | null;
+        const input = document.getElementById('paletteInput') as HTMLInputElement | null;
+        const list = document.getElementById('paletteList');
+        const commands = [
+          { label: '首页', hint: '/', href: '/' },
+          { label: '作品', hint: '/works', href: '/works/' },
+          { label: '近况 Now', hint: '/now', href: '/now/' },
+          { label: '装备 Uses', hint: '/uses', href: '/uses/' },
+          { label: '摄影 Photos', hint: '/photos', href: '/photos/' },
+          { label: '实验场 Playground', hint: '/playground', href: '/playground/' },
+          { label: '关于 About', hint: '/about', href: '/about/' },
+          { label: '友链 Links', hint: '/links', href: '/links/' },
+          { label: '更新日志', hint: '/changelog', href: '/changelog/' },
+          { label: 'GMP 交互式全库', hint: '作品', href: '/works/gmp/' },
+          { label: '太阳系与银河可视化', hint: '作品', href: '/works/galaxy/' },
+          { label: 'day-news 日报', hint: '作品', href: '/works/day-news/' },
+          { label: 'GitHub', hint: '外链', href: 'https://github.com/EthanLiang21' },
+          { label: '切换明暗主题', hint: '动作', action: 'theme' },
+        ];
+        let selected = 0;
+        let visible = commands;
+        function renderPalette() {
+          if (!list) return;
+          list.innerHTML = visible
+            .map(
+              (c, i) =>
+                `<li><button type="button" role="option" aria-selected="${i === selected}" data-idx="${i}">${c.label}<span class="hint">${c.hint}</span></button></li>`
+            )
+            .join('');
+          list.querySelectorAll('button').forEach((btn) => {
+            btn.addEventListener('click', () => runCommand(Number((btn as HTMLElement).dataset.idx)));
+          });
+        }
+        function runCommand(idx: number) {
+          const cmd = visible[idx];
+          if (!cmd) return;
+          palette?.close();
+          if (cmd.action === 'theme') {
+            document.getElementById('themeToggle')?.click();
+          } else if (cmd.href) {
+            location.href = cmd.href;
+          }
+        }
+        function openPalette() {
+          selected = 0;
+          visible = commands;
+          if (input) input.value = '';
+          renderPalette();
+          palette?.showModal();
+          input?.focus();
+        }
+        document.getElementById('cmdOpen')?.addEventListener('click', openPalette);
+        if (!document.documentElement.dataset.cmdBound) { document.documentElement.dataset.cmdBound = '1'; document.addEventListener('keydown', (ev) => {
+          if ((ev.metaKey || ev.ctrlKey) && ev.key.toLowerCase() === 'k') {
+            ev.preventDefault();
+            const pal = document.getElementById('palette') as HTMLDialogElement | null;
+            if (pal?.open) pal.close(); else document.getElementById('cmdOpen')?.click();
+          }
+        }); }
+        input?.addEventListener('input', () => {
+          const q = input.value.trim().toLowerCase();
+          visible = commands.filter((c) => (c.label + c.hint).toLowerCase().includes(q));
+          selected = 0;
+          renderPalette();
+        });
+        input?.addEventListener('keydown', (ev) => {
+          if (ev.key === 'ArrowDown') { ev.preventDefault(); selected = Math.min(selected + 1, visible.length - 1); renderPalette(); }
+          if (ev.key === 'ArrowUp') { ev.preventDefault(); selected = Math.max(selected - 1, 0); renderPalette(); }
+          if (ev.key === 'Enter') { ev.preventDefault(); runCommand(selected); }
+        });
+        palette?.addEventListener('click', (ev) => {
+          if (ev.target === palette) palette.close();
+        });
+
+        // ---- 滚动淡入（IO 不支持则直接显示） ----
+        const revealEls = document.querySelectorAll('.reveal');
+        if ('IntersectionObserver' in window) {
+          const io = new IntersectionObserver(
+            (entries) => entries.forEach((e) => {
+              if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+            }),
+            { threshold: 0.12 }
+          );
+          revealEls.forEach((el) => io.observe(el));
+        } else {
+          revealEls.forEach((el) => el.classList.add('in'));
+        }
+
+        // ---- 光标光晕（旧站保留，性能降级：仅精确指针、rAF 节流、transform 位移） ----
+        const glow = document.getElementById('cursorGlow');
+        if (glow && matchMedia('(pointer: fine)').matches &&
+            !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          let gx = -500, gy = -500, ticking = false;
+          addEventListener('pointermove', (ev) => {
+            gx = ev.clientX; gy = ev.clientY;
+            if (!ticking) {
+              ticking = true;
+              requestAnimationFrame(() => {
+                glow.style.transform = `translate(${gx - 210}px, ${gy - 210}px)`;
+                glow.style.opacity = '1';
+                ticking = false;
+              });
+            }
+          }, { passive: true });
+        }
+
+    }
+    document.addEventListener('astro:page-load', initPage);
+    </script>
+  </body>
+</html>

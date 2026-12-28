@@ -1,0 +1,101 @@
+---
+// 项目交互图解（Euclid 式：图 + 交叉引用，点节点看说明）
+// 数据写在组件内，新增项目在此加一组 nodes 即可
+interface Props { slug: string }
+const { slug } = Astro.props;
+
+const DIAGRAMS: Record<string, { title: string; nodes: { label: string; note: string; href?: string }[] }> = {
+  gmp: {
+    title: '全库结构',
+    nodes: [
+      { label: '正文', note: '《药品生产质量管理规范》正文逐字复现' },
+      { label: '16 个附录', note: '配套附录完整收录，与正文交叉引用' },
+      { label: '1,311 条条款', note: '每条可定位、可搜索' },
+      { label: '三级搜索', note: '层级搜索 + 分级导航，查条款不用翻 PDF' },
+      { label: '离线可用', note: '零外部依赖，单文件可离线打开', href: 'https://ethanliang21.github.io/-GMP-beta0.1-/' },
+    ],
+  },
+  galaxy: {
+    title: '尺度阶梯',
+    nodes: [
+      { label: '地球', note: '真实贴图，比例尽量真实' },
+      { label: '太阳', note: '艺术性放大并标注，保留巨物感' },
+      { label: '太阳系', note: '八大行星轨道与观测站 UI' },
+      { label: '猎户支臂', note: '太阳系收缩为银河中的一个光点' },
+      { label: '银河棒旋', note: '拉远到银河全景与银心黑洞', href: 'https://ethanliang21.github.io/Galaxy-test/test.html' },
+    ],
+  },
+  'day-news': {
+    title: '日报流水线',
+    nodes: [
+      { label: '采集', note: 'AI / 科技 / 金融资讯与行情' },
+      { label: '逐条核实', note: '数据核实清单，来源分级' },
+      { label: '生成', note: 'TypeScript 脚本生成交互式 HTML' },
+      { label: '发布', note: '工作日早晚更新，同步 GitHub Pages', href: 'https://ethanliang21.github.io/day-news/' },
+    ],
+  },
+  'ethan-web': {
+    title: '本站架构',
+    nodes: [
+      { label: 'GitHub 仓库', note: '代码源头，内容集合管理作品', href: 'https://github.com/EthanLiang21/Ethan-s-Web' },
+      { label: 'Astro 构建', note: '静态输出，设计 tokens 统一视觉' },
+      { label: 'Altare 服务器', note: 'push 自动部署，新加坡节点' },
+      { label: '自己的域名', note: 'ethanliang.is-a.dev' },
+    ],
+  },
+};
+const d = DIAGRAMS[slug];
+---
+
+{d && (
+  <figure class="card diagram" aria-label={`${d.title}交互图解`}>
+    <figcaption>{d.title}（悬停星图节点或点下方按钮看说明）</figcaption>
+    <div class="diagram-canvas" hidden aria-hidden="true"></div>
+    <div class="diagram-flow" role="list">
+      {d.nodes.map((n, i) => (
+        <>
+          {i > 0 && <span class="diagram-arrow" aria-hidden="true">→</span>}
+          <button type="button" class="diagram-node" data-note={n.note} data-href={n.href || ''} aria-pressed={i === 0 ? 'true' : 'false'}>
+            {n.label}
+          </button>
+        </>
+      ))}
+    </div>
+    <p class="diagram-note" aria-live="polite">{d.nodes[0].note}</p>
+  </figure>
+)}
+
+<style>
+  .diagram { padding: 22px; margin: 26px 0; }
+  .diagram figcaption { font-weight: 700; margin-bottom: 14px; }
+  .diagram-canvas { display: grid; place-items: center; margin-bottom: 8px; }
+  .diagram-canvas canvas { max-width: 100%; }
+  .diagram-flow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .diagram-node {
+    min-height: 48px; padding: 10px 18px; border-radius: 14px; cursor: pointer;
+    border: 1px solid var(--line); background: var(--surface-soft);
+    color: var(--ink); font-size: 15px; font-weight: 600; font-family: var(--font);
+  }
+  .diagram-node[aria-pressed="true"] {
+    background: var(--btn-bg); color: var(--btn-text); border-color: transparent;
+  }
+  .diagram-arrow { color: var(--ink-3); }
+  .diagram-note { color: var(--ink-2); margin: 14px 0 0; min-height: 1.65em; }
+</style>
+
+<script>
+  import '../scripts/diagram-leafer';
+  // 图解节点点击：切换说明，有外链的节点双击/再次点击跳转
+  document.querySelectorAll('.diagram').forEach((fig) => {
+    const note = fig.querySelector('.diagram-note');
+    fig.querySelectorAll<HTMLButtonElement>('.diagram-node').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const already = btn.getAttribute('aria-pressed') === 'true';
+        fig.querySelectorAll('.diagram-node').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+        btn.setAttribute('aria-pressed', 'true');
+        if (note) note.textContent = btn.dataset.note || '';
+        if (already && btn.dataset.href) window.open(btn.dataset.href, '_blank', 'noopener');
+      });
+    });
+  });
+</script>

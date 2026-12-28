@@ -1,0 +1,61 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+// 实验场：微缩场景/3D 实验视觉呈现（灵感：Bruno Simon 的 3D 世界、Jacob Collier 的微缩岛）
+const experiments = [
+  {
+    title: '太阳系与银河可视化',
+    desc: 'Three.js 尺度之旅：从地球拉远到银河棒旋，真实贴图、观测站 UI。',
+    img: '/images/galaxy.webp', alt: '银河棒旋可视化截图',
+    href: 'https://ethanliang21.github.io/Galaxy-test/test.html', cta: '在线体验（测试版）',
+    detail: '/works/galaxy/',
+  },
+  {
+    title: '实时黑洞可视化',
+    desc: '全程序化 GLSL：琥珀金吸积盘、星光弯曲，首屏近距离主视觉。本地实验，整理上线中。',
+    img: '/images/blackhole.webp', alt: '黑洞可视化截图',
+    href: null, cta: null, detail: null,
+  },
+  {
+    title: 'GMP 交互式全库',
+    desc: '知识可视化：1,311 条法规条款做成可搜索、可交叉引用的交互文档。',
+    img: null, alt: '',
+    href: 'https://ethanliang21.github.io/-GMP-beta0.1-/', cta: '打开网站',
+    detail: '/works/gmp/',
+  },
+];
+---
+<Base title="实验场 Playground · Ethan Liang" description="梁铭恩 Ethan 的 3D 与交互实验：太阳系、黑洞、知识可视化。" path="/playground/">
+  <div class="wrap page-hero">
+    <p class="en" style="font-family:var(--font-sub);letter-spacing:.22em;color:var(--accent);font-weight:600;">PLAYGROUND</p>
+    <h1>实验场</h1>
+    <p class="lede">微缩场景、3D 星空与知识可视化——想到什么做什么。能打开的都有入口，没上线的如实标注。</p>
+  </div>
+  <section class="block wrap" style="padding-top:24px;">
+    <div class="works-grid">
+      {experiments.map((e) => (
+        <article class="card work-card reveal" style="padding:0;overflow:clip;">
+          {e.img ? (
+            <img src={e.img} alt={e.alt} width="1100" height="688" loading="lazy" decoding="async" style="width:100%;height:auto;display:block;" />
+          ) : (
+            <div aria-hidden="true" style="aspect-ratio:1100/688;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;">
+              <div style="text-align:center;"><div style="font-family:var(--font-display);font-size:56px;font-weight:800;">1,311</div><div style="font-size:15px;">条 GMP 条款 · 16 个附录</div></div>
+            </div>
+          )}
+          <div style="padding:22px;display:flex;flex-direction:column;gap:10px;flex:1;">
+            <h3 style="margin:0;font-size:20px;">{e.title}</h3>
+            <p style="margin:0;color:var(--ink-2);font-size:15px;flex:1;">{e.desc}</p>
+            <div class="work-links">
+              {e.href && <a href={e.href} target="_blank" rel="noopener noreferrer">{e.cta} <Icon name="i-external" size={15} /></a>}
+              {e.detail && <a href={e.detail}>项目详情</a>}
+              {!e.href && <span class="chip">本地实验 · 待上线</span>}
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+    <p style="color:var(--ink-3);font-size:14px;margin-top:22px;">
+      灵感来源：Bruno Simon 的可驾驶 3D 世界、Jacob Collier 的微缩音乐岛、Nicholas Rougeux 的 Euclid 交互复刻——本站取其长：3D 实验、微缩场景与知识可视化，但保持可用性优先。
+    </p>
+  </section>
+</Base>

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ethanliang.is-a.dev/sitemap-index.xml

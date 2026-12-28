@@ -1,0 +1,23 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="更新日志 · Ethan Liang" description="本站版本更新记录。" path="/changelog/">
+  <div class="wrap page-hero">
+    <p class="en" style="font-family:var(--font-sub);letter-spacing:.22em;color:var(--accent);font-weight:600;">CHANGELOG</p>
+    <h1>更新日志</h1>
+  </div>
+  <section class="block wrap" style="padding-top:16px;">
+    <div class="prose">
+      <h2>beta1.0（候选，验收中）</h2>
+      <ul>
+        <li>从单文件 HTML 重构为 Astro + TypeScript 工程，部署到 Altare 服务器，绑定域名 ethanliang.is-a.dev。</li>
+        <li>新增作品详情、Now、Uses、Photos、Playground、Links 等页面与 ⌘K 命令面板。</li>
+        <li>清除旧版占位符与虚构内容，作品全部换成真实项目。</li>
+      </ul>
+      <h2>beta0.5（2026-11-19）</h2>
+      <ul>
+        <li>单文件版：官方品牌图标、邮箱点击复制、音乐入口接入真实链接。</li>
+      </ul>
+    </div>
+  </section>
+</Base>
