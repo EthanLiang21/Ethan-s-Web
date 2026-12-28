@@ -2,8 +2,8 @@
 
 梁铭恩 Ethan 的个人网站。从单文件 HTML（beta0.5）重构为 Astro + TypeScript 工程。
 
-线上现版：https://ethanliang.go.altare.global（beta0.5）
-正式域名：https://ethanliang.is-a.dev（申请审核中）
+线上现版：https://ethanliang.go.altare.global    （beta0.5）
+正式域名：https://ethanliang.is-a.dev   （申请审核中）
 
 ## 本地开发
 
