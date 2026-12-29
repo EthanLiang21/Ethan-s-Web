@@ -66,4 +66,4 @@ npm run lint     # oxlint
 
 ## 版本
 
-现在是 beta1.1.3（beta1.1.1 已上线，1.1.2/1.1.3 本地版待发布）。改了什么看 [UPDATE-HISTORY.md](UPDATE-HISTORY.md)，写得比较口语，别介意。
+现在是 beta1.1.5 本地版（线上是 beta1.1.4，1.1.5 还没发布）。改了什么看 [UPDATE-HISTORY.md](UPDATE-HISTORY.md)，写得比较口语，别介意。

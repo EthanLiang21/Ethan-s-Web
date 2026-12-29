@@ -20,12 +20,47 @@ function init() {
   const root = new Group({ x: c, y: c });
   leafer.add(root);
 
-  // 环境光晕（径向渐变大圆）
+  // Smoke 弥散烟雾层（beta1.1.5）：几团柔边色雾在核心球后缓慢漂移，
+  // 颜色跟当前时段走（清晨冷蓝/正午暖/黄昏紫粉/深夜深蓝），Leafer 绘制不靠 CSS 模糊
+  const daypart = document.documentElement.dataset.daypart || 'dusk';
+  const smokePalettes: Record<string, string[]> = {
+    dawn: ['47,127,240', '165,218,255', '255,158,120'],
+    noon: ['255,180,60', '255,116,23', '255,106,94'],
+    dusk: ['150,100,255', '255,131,198', '109,141,255'],
+    night: ['31,75,255', '146,228,255', '11,30,92'],
+  };
+  const smokeColors = smokePalettes[daypart] || smokePalettes.dusk;
+  const smokeAlpha = document.documentElement.dataset.theme === 'light' ? 0.13 : 0.16;
+  const smokes: { el: InstanceType<typeof Ellipse>; bx: number; by: number; phase: number; amp: number }[] = [];
+  // 团心+半径都收在画布内（|x|+w/2<0.5），渐变到边已归零，不出硬裁切边
+  const smokeDefs = [
+    { x: -0.16, y: -0.13, w: 0.58, h: 0.42 },
+    { x: 0.18, y: -0.04, w: 0.54, h: 0.4 },
+    { x: -0.04, y: 0.17, w: 0.64, h: 0.44 },
+    { x: 0.13, y: 0.24, w: 0.46, h: 0.34 },
+    { x: -0.22, y: 0.1, w: 0.42, h: 0.32 },
+  ];
+  smokeDefs.forEach((d, i) => {
+    const rgb = smokeColors[i % smokeColors.length];
+    const el = new Ellipse({
+      around: 'center', width: size * d.w, height: size * d.h,
+      x: size * d.x, y: size * d.y,
+      fill: { type: 'radial', stops: [
+        { offset: 0, color: `rgba(${rgb},${smokeAlpha})` },
+        { offset: 0.6, color: `rgba(${rgb},${smokeAlpha * 0.45})` },
+        { offset: 1, color: `rgba(${rgb},0)` },
+      ] },
+    });
+    root.add(el);
+    smokes.push({ el, bx: size * d.x, by: size * d.y, phase: i * 1.7, amp: size * 0.03 });
+  });
+
+  // 环境光晕（径向渐变大圆，颜色跟时段烟雾同族）
   root.add(new Ellipse({
     around: 'center', width: size * 0.96, height: size * 0.96,
     fill: { type: 'radial', stops: [
-      { offset: 0, color: 'rgba(150,100,255,0.38)' },
-      { offset: 0.55, color: 'rgba(255,131,198,0.14)' },
+      { offset: 0, color: `rgba(${smokeColors[0]},0.30)` },
+      { offset: 0.55, color: `rgba(${smokeColors[1]},0.12)` },
       { offset: 1, color: 'rgba(0,0,0,0)' },
     ] },
   }));
@@ -119,6 +154,11 @@ function init() {
 
   let raf = 0;
   const tick = (now: number) => {
+    // 烟雾慢漂：正弦位移，周期十几秒，不抢核心球
+    smokes.forEach((sm) => {
+      sm.el.x = sm.bx + Math.sin(now / 5200 + sm.phase) * sm.amp;
+      sm.el.y = sm.by + Math.cos(now / 6800 + sm.phase) * sm.amp * 0.7;
+    });
     stars.forEach((st) => { st.el.opacity = st.base * (0.65 + 0.35 * Math.sin(now / 900 + st.phase)); });
     rings.forEach((r) => { r.el.rotation = ((r.el.rotation || 0) + r.speed) % 360; });
     particles.forEach((p) => { p.a += p.speed; });
@@ -157,7 +197,7 @@ function boot() {
     timer = window.setTimeout(rebuild, 250);
   }, { passive: true });
   new MutationObserver(() => rebuild()).observe(document.documentElement, {
-    attributes: true, attributeFilter: ['data-theme'],
+    attributes: true, attributeFilter: ['data-theme', 'data-daypart'], // 切主题/跨时段都重建，烟雾与星点颜色跟上
   });
 }
 document.addEventListener('astro:page-load', boot);

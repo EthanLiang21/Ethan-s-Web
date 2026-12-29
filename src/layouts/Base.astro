@@ -64,13 +64,23 @@ const current = Astro.url.pathname;
     <script type="speculationrules" is:inline>
       {"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*.xml"}},{"not":{"href_matches":"/*.txt"}}]},"eagerness":"moderate"}]}
     </script>
-    {/* 主题判定提前到 head 防闪烁；首访默认深色（本站 identity），用户切换后记住选择 */}
+    {/* 主题判定提前到 head 防闪烁；首访默认深色（本站 identity），用户切换后记住选择。
+        时段氛围同理提前判定：按访客本地时间切 hero 光晕（清晨 Frosted 冷蓝 /
+        正午 Prism 暖 / 黄昏 Wave 紫粉 / 深夜 Crackle 深蓝，学建筑玻璃时刻命名）。
+        无 JS 时不写 data-daypart，CSS 默认黄昏 identity；?daypart= 可手动预览四时段。 */}
     <script is:inline>
       (function () {
         var saved = null;
         try { saved = localStorage.getItem('theme'); } catch (e) {}
         var theme = saved || 'dark';
         document.documentElement.dataset.theme = theme;
+        var q = new URLSearchParams(location.search).get('daypart');
+        var h = new Date().getHours();
+        var dp = ['dawn', 'noon', 'dusk', 'night'].indexOf(q) >= 0 ? q
+          : h >= 5 && h < 10 ? 'dawn'
+          : h >= 10 && h < 16 ? 'noon'
+          : h >= 16 && h < 21 ? 'dusk' : 'night';
+        document.documentElement.dataset.daypart = dp;
         document.documentElement.classList.add('js');
       })();
     </script>
@@ -177,6 +187,29 @@ const current = Astro.url.pathname;
     <script>
     // View Transitions 换页后 DOM 被替换，交互绑定需在 astro:page-load 重跑
     function initPage() {
+        // ---- 时段氛围：眉题标注当前时段；跨时段时自动切换（手动 ?daypart= 预览不自动切） ----
+        const daypartNames: Record<string, string> = {
+          dawn: '清晨 · Frosted', noon: '正午 · Prism', dusk: '黄昏 · Wave', night: '深夜 · Crackle',
+        };
+        const paintDaypart = () => {
+          const el = document.getElementById('daypartLabel');
+          if (el) el.textContent = daypartNames[document.documentElement.dataset.daypart || 'dusk'];
+        };
+        paintDaypart();
+        if (!new URLSearchParams(location.search).has('daypart') &&
+            !document.documentElement.dataset.daypartTimer) {
+          document.documentElement.dataset.daypartTimer = '1';
+          setInterval(() => {
+            const h = new Date().getHours();
+            const dp = h >= 5 && h < 10 ? 'dawn' : h >= 10 && h < 16 ? 'noon'
+              : h >= 16 && h < 21 ? 'dusk' : 'night';
+            if (document.documentElement.dataset.daypart !== dp) {
+              document.documentElement.dataset.daypart = dp;
+              paintDaypart();
+            }
+          }, 60000);
+        }
+
         // ---- 移动端菜单面板：点链接收起（开合按钮在玻璃岛内） ----
         const navLinks = document.getElementById('navLinks');
         navLinks?.addEventListener('click', () => navLinks.classList.remove('open'));

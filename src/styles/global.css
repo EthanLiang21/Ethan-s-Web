@@ -73,6 +73,55 @@
   color-scheme: light;
 }
 
+/* ---------- 时段氛围底（beta1.1.5，学建筑玻璃时刻命名 + 渐变纹理两帖） ----------
+   hero 光晕与标题渐变按访客本地时间切：清晨 Frosted 冷蓝 / 正午 Prism 暖 /
+   黄昏 Wave 紫粉（默认 identity，无 JS 也是它）/ 深夜 Crackle 深蓝。
+   只换氛围层变量，不动正文色与卡面，文字对比度不受影响；标题渐变各时段
+   都验过对底色 ≥4.5:1。色值取自 glass-gradients 技能的五色标，程序化复现。 */
+[data-daypart="dawn"] { /* Frosted 07:00：冷蓝 + 一抹晨光桃 */
+  --grad: linear-gradient(100deg, #6ea8ff, #7cc7ff 48%, #ff9e78);
+  --cosmos: radial-gradient(1100px 700px at 12% -5%, rgba(47,127,240,.11), transparent 60%),
+            radial-gradient(900px 700px at 92% 8%, rgba(165,218,255,.08), transparent 62%),
+            radial-gradient(1000px 800px at 50% 110%, rgba(255,158,120,.055), transparent 60%),
+            linear-gradient(180deg, #070a14 0%, #050508 55%, #040407 100%);
+}
+[data-daypart="noon"] { /* Prism 12:00：暖金橙红，光晕压低透明度不糊正文 */
+  --grad: linear-gradient(100deg, #ffd52e, #ff9a3d 48%, #ff6a5e);
+  --cosmos: radial-gradient(1100px 700px at 12% -5%, rgba(255,180,60,.085), transparent 60%),
+            radial-gradient(900px 700px at 92% 8%, rgba(255,116,23,.065), transparent 62%),
+            radial-gradient(1000px 800px at 50% 110%, rgba(217,36,28,.04), transparent 60%),
+            linear-gradient(180deg, #0d0a07 0%, #060505 55%, #040404 100%);
+}
+[data-daypart="night"] { /* Crackle 23:50：深蓝冰纹，冷到极致 */
+  --grad: linear-gradient(100deg, #5b8cff, #92e4ff 48%, #c9d8ff);
+  --cosmos: radial-gradient(1100px 700px at 12% -5%, rgba(31,75,255,.11), transparent 60%),
+            radial-gradient(900px 700px at 92% 8%, rgba(11,30,92,.14), transparent 62%),
+            radial-gradient(1000px 800px at 50% 110%, rgba(146,228,255,.04), transparent 60%),
+            linear-gradient(180deg, #04060f 0%, #03040a 55%, #02030a 100%);
+}
+/* 浅色时段版：光晕换浅色组色标，标题渐变加深保对比 */
+[data-theme="light"][data-daypart="dawn"] {
+  --grad: linear-gradient(100deg, #1d5fd6, #0a6e94 48%, #b44a12);
+  --cosmos: radial-gradient(1100px 700px at 12% -5%, rgba(47,127,240,.16), transparent 60%),
+            radial-gradient(900px 700px at 92% 8%, rgba(165,218,255,.22), transparent 62%),
+            radial-gradient(1000px 800px at 50% 110%, rgba(255,158,120,.12), transparent 60%),
+            linear-gradient(180deg, #f0f5fc 0%, #eaf0f9 55%, #e6edf7 100%);
+}
+[data-theme="light"][data-daypart="noon"] {
+  --grad: linear-gradient(100deg, #8a5f00, #c2410c 48%, #b91c1c);
+  --cosmos: radial-gradient(1100px 700px at 12% -5%, rgba(255,213,46,.20), transparent 60%),
+            radial-gradient(900px 700px at 92% 8%, rgba(255,116,23,.13), transparent 62%),
+            radial-gradient(1000px 800px at 50% 110%, rgba(255,154,61,.10), transparent 60%),
+            linear-gradient(180deg, #fdf6e9 0%, #faf1e2 55%, #f6ecdb 100%);
+}
+[data-theme="light"][data-daypart="night"] {
+  --grad: linear-gradient(100deg, #1e40af, #2563eb 48%, #0369a1);
+  --cosmos: radial-gradient(1100px 700px at 12% -5%, rgba(31,75,255,.14), transparent 60%),
+            radial-gradient(900px 700px at 92% 8%, rgba(146,228,255,.18), transparent 62%),
+            radial-gradient(1000px 800px at 50% 110%, rgba(11,30,92,.08), transparent 60%),
+            linear-gradient(180deg, #eef2fb 0%, #e8edf8 55%, #e2e8f4 100%);
+}
+
 /* ---------- 基础 + 氛围层（cosmos/星点/噪点/网格，旧站保留升级） ---------- */
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
@@ -305,7 +354,13 @@ html.js .reveal.in { opacity: 1; animation: reveal-in .55s var(--ease-out) backw
 .hero h1 .line-grad {
   display: block; font-family: var(--font-display); font-weight: 800;
   font-size: clamp(34px, 6.2vw, 68px); letter-spacing: .005em;
-  background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent;
+  /* Grain 技法：渐变上叠一层细噪点防色带，overlay 混合只动质感不动色相 */
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)' opacity='0.55'/%3E%3C/svg%3E"),
+    var(--grad);
+  background-size: 160px 160px, 100% 100%;
+  background-blend-mode: overlay, normal;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 .hero h1 .line-cn {
   display: block; margin-top: 14px; font-size: clamp(30px, 4.6vw, 46px);
@@ -595,11 +650,16 @@ dialog.sheet { position: relative; }
   background: rgba(255,255,255,.06); border: 1px solid var(--line-strong);
   box-shadow: inset 0 2px 6px rgba(0,0,0,.35), inset 0 -1px 0 rgba(255,255,255,.12); }
 .load-bar i { display: block; height: 100%; width: 100%; border-radius: 999px;
-  background: linear-gradient(90deg,#1e40af 0%,#2563eb 20%,#0ea5e9 40%,#22d3ee 55%,#38bdf8 68%,#3b82f6 80%,#6366f1 89%,#a97bff 94%,#e879c6 97%,#1e40af 100%);
-  background-size: 200% 100%; animation: fluid-flow 3.2s linear infinite; }
+  /* Liquid Metal 技法：冷色流体之上加一道流动镜面高光带，金属光泽扫过；
+     冷色主导、暖粉点缀的配比不变 */
+  background-image:
+    linear-gradient(105deg, transparent 40%, rgba(255,255,255,.85) 50%, transparent 60%),
+    linear-gradient(90deg,#1e40af 0%,#2563eb 20%,#0ea5e9 40%,#22d3ee 55%,#38bdf8 68%,#3b82f6 80%,#6366f1 89%,#a97bff 94%,#e879c6 97%,#1e40af 100%);
+  background-size: 200% 100%, 200% 100%; animation: fluid-flow 3.2s linear infinite; }
 .load-bar::after { content: ""; position: absolute; inset: 1px 2px auto; height: 45%; border-radius: 999px;
   background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,.05)); pointer-events: none; }
-@keyframes fluid-flow { from { background-position: 0% 0; } to { background-position: -200% 0; } }
+/* 高光带从右扫到左、流体同向流动，两层同周期无缝循环 */
+@keyframes fluid-flow { from { background-position: 130% 0, 0% 0; } to { background-position: -130% 0, -200% 0; } }
 .profile-meta { font-family: var(--font-mono); font-size: 12px; color: var(--ink-3); letter-spacing: .12em; }
 /* 光标圆点（旧站恢复，与光晕同行） */
 .cursor-dot { position: fixed; top: 0; left: 0; width: 8px; height: 8px; border-radius: 50%;
@@ -986,3 +1046,30 @@ html.theme-anim #themeToggle svg { animation: theme-icon 420ms var(--ease-spring
   body { background: #fff; color: #000; }
   body::before, body::after { display: none; }
 }
+
+/* ---------- beta1.1.5 纹理技法（10 种渐变纹理帖，程序化复现不贴图） ---------- */
+/* Dither/Pixel：像素标签区点阵底纹，呼应 DotGothic16 像素字体；
+   点色用 accent-soft 同族，文字仍实色可读 */
+.hero-keywords .chip, .card-game .genre-tags span {
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--accent-2) 26%, transparent) 1px, transparent 1.4px);
+  background-size: 7px 7px;
+}
+/* Ribbed Glass：音乐卡竖向棱纹玻璃，细棱折射感；伪元素只做质感层，
+   不挡点击（pointer-events none）、不改官方玻璃组件文件 */
+.card-music { position: relative; }
+.card-music::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; z-index: 1;
+  pointer-events: none;
+  background: repeating-linear-gradient(90deg,
+    rgba(255,255,255,.042) 0 2px, rgba(255,255,255,.012) 2px 5px, transparent 5px 10px);
+  mask-image: linear-gradient(180deg, #000 0%, #000 72%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 72%, transparent 100%);
+}
+[data-theme="light"] .card-music::before {
+  background: repeating-linear-gradient(90deg,
+    rgba(30,32,80,.06) 0 2px, rgba(30,32,80,.02) 2px 5px, transparent 5px 10px);
+}
+@media print { .card-music::before { display: none; } }
+/* 眉题加时段标注后手机端保持一行，不折行 */
+.eyebrow-pill { white-space: nowrap; }
+@media (max-width: 560px) { .eyebrow-pill { font-size: 12px; letter-spacing: .06em; padding-inline: 12px; } }
