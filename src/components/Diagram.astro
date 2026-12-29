@@ -92,7 +92,16 @@ const d = DIAGRAMS[slug];
     const activate = (btn: HTMLButtonElement) => {
       btns.forEach((b) => b.setAttribute('aria-pressed', 'false'));
       btn.setAttribute('aria-pressed', 'true');
-      if (note) note.textContent = btn.dataset.note || '';
+      if (note && note.textContent !== (btn.dataset.note || '')) {
+        note.textContent = btn.dataset.note || '';
+        // 说明切换淡入上浮（WAAPI；reduced-motion 时不播）
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          note.animate(
+            [{ opacity: 0, transform: 'translateY(5px)' }, { opacity: 1, transform: 'none' }],
+            { duration: 240, easing: 'cubic-bezier(.22,1,.36,1)' }
+          );
+        }
+      }
     };
     btns.forEach((btn) => {
       btn.addEventListener('click', () => {

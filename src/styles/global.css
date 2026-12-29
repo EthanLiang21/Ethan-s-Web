@@ -46,6 +46,10 @@
   --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
   --font-sub: "Rajdhani", "JetBrains Mono", var(--font);
   --ease-out: cubic-bezier(.22,1,.36,1); /* Open Props --ease-out-quint 近似 */
+  /* 动效审计统一阶梯：弹簧感回弹 + 150–400ms 时长档 */
+  --ease-spring: cubic-bezier(.34,1.4,.64,1);
+  --dur-fast: 150ms; --dur: 220ms; --dur-slow: 360ms;
+  --card-hover-shadow: 0 24px 50px -18px rgba(0,0,0,.65), 0 0 0 1px rgba(169,123,255,.28);
   color-scheme: dark;
 }
 /* 浅色：科技风浅版（旧站浅色 tokens 提取），非企业 SaaS 风 */
@@ -60,6 +64,7 @@
   --shadow: 0 18px 45px rgba(49,46,129,.14);
   --shadow-sm: 0 10px 26px -12px rgba(49,46,129,.2);
   --star-op: 0;
+  --card-hover-shadow: 0 22px 44px -18px rgba(49,46,129,.32), 0 0 0 1px rgba(124,58,237,.22);
   --grad: linear-gradient(100deg, #3450c8, #7c3aed 48%, #c2187a); /* 浅色渐变字加深，粉端在浅底也够对比 */
   --cosmos: radial-gradient(1100px 700px at 12% -5%, rgba(109,141,255,.14), transparent 60%),
             radial-gradient(900px 700px at 92% 8%, rgba(169,123,255,.11), transparent 62%),
@@ -142,6 +147,22 @@ section[id] { scroll-margin-top: 96px; } /* 锚点跳转不被吸顶胶囊导航
 .glass-nav-wrap > div { transform: scale(.82); transform-origin: center; flex: none; }
 .glass-round-btn { width: 44px !important; height: 44px !important; padding-inline: 0 !important; flex: none; }
 .glass-menu-btn { display: none !important; }
+/* 汉堡三线→X morph（页面层，官方 GlassMenu 负责玻璃生长动画） */
+.burger { position: relative; width: 20px; height: 14px; display: block; }
+.burger i { position: absolute; left: 0; width: 100%; height: 2px; border-radius: 2px; background: currentColor; transition: transform .35s cubic-bezier(.34,1.56,.64,1), opacity .2s; }
+.burger i:nth-child(1) { top: 0; } .burger i:nth-child(2) { top: 6px; } .burger i:nth-child(3) { top: 12px; }
+.burger.open i:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+.burger.open i:nth-child(2) { opacity: 0; transform: scaleX(.4); }
+.burger.open i:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+.glass-menu-panel { min-width: 208px; color: var(--ink); }
+.glass-menu-panel [role="menuitem"] { color: inherit; min-height: 48px; font-size: 16px; }
+.glass-menu-current { font-weight: 700; }
+/* 主题钮图标切换小转场（按压膨胀由官方 GlassButton 弹簧负责） */
+#themeToggle svg { transition: transform .4s cubic-bezier(.34,1.56,.64,1); }
+#themeToggle:active svg { transform: rotate(40deg) scale(.88); }
+@media (prefers-reduced-motion: reduce) {
+  .burger i, #themeToggle svg { transition: none; }
+}
 /* 无 preflight 时 UA button 底色漏进玻璃岛，作用域重置（不改官方组件文件） */
 .glass-nav-wrap button, .glass-round-btn { font: inherit; }
 /* UA button 灰底是「闪光弹」根源：tab 按钮透明，只留玻璃透镜与边缘光 */
@@ -247,12 +268,15 @@ section.block { padding: 60px 0 8px; }
 }
 .btn.primary:hover { box-shadow: 0 14px 38px -8px rgba(255,131,198,.55); }
 
-/* 滚动淡入：默认可见，JS 就绪才动画（JS 失效不隐形） */
-html.js .reveal { opacity: 0; transform: translateY(16px); transition: opacity .65s var(--ease-out), transform .65s var(--ease-out); }
-html.js .reveal.in { opacity: 1; transform: none; }
+/* 滚动入场：默认可见，JS 就绪才动画（JS 失效不隐形）。
+   用 animation 而非 transition+常驻 transform：动画结束不留 transform，
+   否则 .reveal.in 的 transform:none 特异性压过卡片 hover 位移（审计发现）。 */
+html.js .reveal { opacity: 0; }
+html.js .reveal.in { opacity: 1; animation: reveal-in .55s var(--ease-out) backwards; }
+@keyframes reveal-in { from { opacity: 0; transform: translateY(18px); } }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  html.js .reveal { opacity: 1; transform: none; transition: none; }
+  html.js .reveal { opacity: 1; transform: none; transition: none; animation: none; }
   .btn:hover { transform: none; }
   body::after { animation: none; }
   .marquee .track { animation: none; }
@@ -514,10 +538,11 @@ dialog.sheet { position: relative; }
   .nav:has(a[aria-current="page"]) .brand-dot { animation: none; }
 }
 /* View Transitions：页面转场克制淡入（ClientRouter 驱动） */
-::view-transition-old(root) { animation: vt-out .18s var(--ease-out) both; }
-::view-transition-new(root) { animation: vt-in .28s var(--ease-out) both; }
-@keyframes vt-out { to { opacity: 0; transform: translateY(-6px); } }
-@keyframes vt-in { from { opacity: 0; transform: translateY(10px); } }
+::view-transition { background: var(--bg); } /* 转场间隙不闪白 */
+::view-transition-old(root) { animation: vt-out .16s var(--ease-out) both; }
+::view-transition-new(root) { animation: vt-in .3s var(--ease-out) both; }
+@keyframes vt-out { to { opacity: 0; transform: translateY(-8px); } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(12px); } }
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
 }
@@ -748,20 +773,211 @@ a:hover .brand-tile, a:focus-visible .brand-tile { transform: translateY(-2px); 
 [data-theme="light"] .brand, [data-theme="light"] .cmd-btn { color: var(--ink); }
 [data-theme="light"] .card-dog, [data-theme="light"] .bento .card { color: var(--ink); }
 
-/* ---------- 真 3D 唱片机（Three.js，Turntable3D.tsx） ---------- */
-/* 舞台固定 4:3，宽度上限 340px；拖动转视角时不抢页面纵向滚动 */
+/* ---------- 真 3D 立式唱片机（Three.js，Turntable3D.tsx） ---------- */
+/* 舞台近方形适配竖机，宽度上限 320px；拖动转视角时不抢页面纵向滚动 */
 .turntable3d { display: inline-flex; flex-direction: column; align-items: center; gap: 2px;
   cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: pan-y; user-select: none; }
 .turntable3d:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 4px; border-radius: 16px; }
-.tt3d-stage { width: min(340px, 84vw); aspect-ratio: 4 / 3; }
+.tt3d-stage { width: min(320px, 84vw); aspect-ratio: 1 / 1.08; }
 .tt3d-stage canvas { display: block; width: 100%; height: 100%; }
-/* WebGL 失败降级：静态唱片圆盘 */
-.tt3d-fallback { display: grid; place-items: center; width: 100%; height: 100%; }
-.tt3d-fallback-disc { width: 150px; height: 150px; border-radius: 50%; display: grid; place-items: center;
+/* WebGL 失败降级：圆角机身 + 静态唱片圆盘 */
+.tt3d-fallback { display: grid; place-items: center; width: min(248px, 82%); height: 94%; margin: 3% auto;
+  border-radius: 30px; background: linear-gradient(160deg, #23233d, #10101e); border: 1px solid var(--line-strong);
+  box-shadow: 0 18px 34px -16px rgba(0,0,0,.55); }
+.tt3d-fallback-disc { width: 190px; height: 190px; border-radius: 50%; display: grid; place-items: center;
   background: repeating-radial-gradient(circle, #0a0a12 0 2px, #1d1d2e 2px 4px);
   color: #fff; font-family: var(--font-pixel); font-size: 14px;
   box-shadow: inset 0 0 0 34px transparent, 0 14px 28px -12px rgba(0,0,0,.6); }
 .tt-caption { font-family: var(--font-pixel); font-size: 12px; color: var(--accent-2); letter-spacing: .08em; }
+
+/* ============================================================
+   动效审计补强（2026-12-28）：全站互动反馈统一
+   弹簧 cubic-bezier(.34,1.4,.64,1)、时长 150–400ms、位移优先；
+   玻璃宿主（官方组件）不加 transform，只动阴影/子元素，零改官方文件。
+   ============================================================ */
+html { background: var(--bg); }
+a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+
+/* 链接 hover：下划线淡入 + 间距微张（卡片/按钮类链接各有规则覆盖） */
+a {
+  text-decoration: underline transparent; text-underline-offset: 4px;
+  transition: color var(--dur-fast), text-decoration-color var(--dur-fast), text-underline-offset var(--dur-fast);
+}
+a:hover { text-decoration-color: currentColor; text-underline-offset: 6px; }
+.skip-link { transition: top var(--dur) var(--ease-spring); }
+
+/* 按钮按压：hover 抬升、active 沉下微缩、松手弹簧回弹；图标顺势前移 */
+.btn { transition: transform var(--dur) var(--ease-spring), border-color var(--dur-fast), box-shadow var(--dur), background-color var(--dur-fast), color var(--dur-fast); }
+.btn svg { transition: transform var(--dur) var(--ease-spring); }
+.btn:hover svg, .btn:focus-visible svg { transform: translateX(3px); }
+.btn:active { transform: translateY(1px) scale(.98); transition-duration: var(--dur-fast); }
+.btn:active svg { transform: translateX(1px); }
+.icon-btn { transition: transform var(--dur) var(--ease-spring), color var(--dur-fast), border-color var(--dur-fast), background-color var(--dur-fast); }
+.icon-btn svg { transition: transform var(--dur) var(--ease-spring); }
+.icon-btn:hover { transform: translateY(-1px); }
+.icon-btn:active { transform: translateY(1px) scale(.92); transition-duration: var(--dur-fast); }
+.sheet-close:hover svg { transform: rotate(90deg); }
+
+/* 导航：品牌/⌘K/兜底链接补过渡与按压（玻璃 TabBar/汉堡菜单为官方弹簧，不碰） */
+.brand, .cmd-btn { transition: background-color var(--dur-fast), color var(--dur-fast), transform var(--dur) var(--ease-spring); }
+.brand:active, .cmd-btn:active { transform: translateY(1px) scale(.97); transition-duration: var(--dur-fast); }
+.brand-dot { transition: transform var(--dur) var(--ease-spring), box-shadow var(--dur); }
+.brand:hover .brand-dot { transform: scale(1.3); }
+.cmd-btn kbd { transition: transform var(--dur-fast); }
+.cmd-btn:active kbd { transform: translateY(1px); }
+.nav-links a { transition: background-color var(--dur-fast), color var(--dur-fast), transform var(--dur) var(--ease-spring); }
+.nav-links a:active { transform: scale(.97); transition-duration: var(--dur-fast); }
+@keyframes nav-panel-in { from { opacity: 0; transform: translateY(-8px) scale(.98); } }
+html.js .nav-links.open { animation: nav-panel-in var(--dur-slow) var(--ease-spring); transform-origin: top center; }
+.footer-links a { transition: color var(--dur-fast), transform var(--dur) var(--ease-spring), text-decoration-color var(--dur-fast); }
+.footer-links a:hover { transform: translateX(3px); }
+.footer-links a:active { transform: translateX(1px) scale(.98); }
+
+/* 卡片 hover/tap：非玻璃卡位移+阴影；玻璃兴趣卡只加阴影辉光（宿主不动，守快照对齐） */
+.bento .card { transition: border-color var(--dur), transform var(--dur) var(--ease-spring), box-shadow var(--dur); }
+.bento .card:hover { box-shadow: var(--card-hover-shadow); }
+.bento .card:active { transform: translateY(-1px); transition-duration: var(--dur-fast); }
+.glass-interest-card { transition: box-shadow var(--dur-slow); }
+.glass-interest-card:hover { box-shadow: var(--card-hover-shadow) !important; }
+.work-card { transition: transform var(--dur) var(--ease-spring), box-shadow var(--dur), border-color var(--dur); }
+.work-card:hover { transform: translateY(-3px); box-shadow: var(--card-hover-shadow); border-color: rgba(169,123,255,.45); }
+.work-card:active { transform: translateY(-1px); transition-duration: var(--dur-fast); }
+.now-card, .mini-card { transition: transform var(--dur) var(--ease-spring), box-shadow var(--dur), border-color var(--dur); }
+.now-card:hover, .mini-card:hover { transform: translateY(-2px); box-shadow: var(--card-hover-shadow); border-color: rgba(169,123,255,.4); }
+.chip, .genre-tags span { transition: border-color var(--dur-fast), color var(--dur-fast), background-color var(--dur-fast); }
+.chip:hover, .genre-tags span:hover { border-color: var(--purple); }
+
+/* 列表行/小链接/作品链接：hover 位移、tap 沉下、外链图标斜移 */
+.link-row { transition: border-color var(--dur), transform var(--dur) var(--ease-spring), box-shadow var(--dur), background-color var(--dur-fast); }
+div.link-row:hover { border-color: var(--line); transform: none; } /* 纯展示行不冒充可点 */
+a.link-row:hover, button.link-row:hover { box-shadow: var(--card-hover-shadow); }
+a.link-row:active, button.link-row:active { transform: translateY(0) scale(.995); transition-duration: var(--dur-fast); }
+.link-row > svg { transition: transform var(--dur) var(--ease-spring), color var(--dur-fast); }
+a.link-row:hover > svg { transform: translate(2px,-2px); color: var(--accent); }
+.work-links a { transition: transform var(--dur) var(--ease-spring), border-color var(--dur-fast), box-shadow var(--dur), background-color var(--dur-fast); }
+.work-links a:hover { transform: translateY(-2px); box-shadow: var(--shadow-sm); }
+.work-links a:active { transform: translateY(0) scale(.97); transition-duration: var(--dur-fast); }
+.work-links a svg { transition: transform var(--dur) var(--ease-spring); }
+.work-links a:hover svg { transform: translate(2px,-2px); }
+.mini-links a { transition: transform var(--dur) var(--ease-spring), border-color var(--dur-fast), background-color var(--dur-fast); }
+.mini-links a:hover { transform: translateX(3px); background: var(--accent-soft); }
+.mini-links a:active { transform: translateX(1px) scale(.98); transition-duration: var(--dur-fast); }
+.bili-entry { transition: transform var(--dur) var(--ease-spring), border-color var(--dur-fast), box-shadow var(--dur); }
+.bili-entry:hover { transform: translateY(-2px); box-shadow: var(--shadow-sm); }
+.bili-entry:active { transform: translateY(0) scale(.98); transition-duration: var(--dur-fast); }
+
+/* 兴趣卡内小互动 tap 反馈（波形/取景框/狗狗/唱片机） */
+.waveform { transition: transform var(--dur) var(--ease-spring); }
+.waveform:active { transform: scale(.99); transition-duration: var(--dur-fast); }
+button.viewfinder { transition: transform var(--dur) var(--ease-spring), border-color var(--dur-fast); }
+button.viewfinder:hover { border-color: var(--accent); }
+button.viewfinder:active { transform: scale(.99); transition-duration: var(--dur-fast); }
+.dog-btn:active img { transform: translateY(1px) rotate(2deg) scale(.94); transition-duration: var(--dur-fast); }
+.tt3d-stage { transition: transform var(--dur) var(--ease-spring); }
+.turntable3d:active .tt3d-stage { transform: scale(.98); transition-duration: var(--dur-fast); }
+.tt-caption { transition: color var(--dur-fast); }
+.turntable3d:hover .tt-caption { color: var(--pink); }
+
+/* 图解节点（作品详情）：hover 抬升、选中渐变、按压沉下 */
+.diagram-node { transition: transform var(--dur) var(--ease-spring), border-color var(--dur-fast), background-color var(--dur-fast), color var(--dur-fast), box-shadow var(--dur); }
+.diagram-node:hover { transform: translateY(-2px); border-color: var(--purple); box-shadow: var(--shadow-sm); }
+.diagram-node:active { transform: translateY(0) scale(.97); transition-duration: var(--dur-fast); }
+
+/* 弹窗（个人介绍/微信/⌘K）：弹簧入场 + 淡出离场 + backdrop 同步淡入淡出。
+   allow-discrete 让 display/overlay 也能过渡（Chromium）；不支持的浏览器瞬间开合降级。 */
+dialog.palette, dialog.sheet {
+  transition: opacity 260ms var(--ease-out), transform var(--dur-slow) var(--ease-spring),
+    overlay var(--dur-slow) allow-discrete, display var(--dur-slow) allow-discrete;
+}
+dialog.sheet:not([open]) { opacity: 0; transform: translateY(16px) scale(.97); }
+dialog.palette:not([open]) { opacity: 0; transform: translateY(-10px) scale(.98); }
+dialog.palette { transform-origin: 50% 0; }
+dialog::backdrop {
+  transition: opacity 260ms var(--ease-out),
+    overlay var(--dur-slow) allow-discrete, display var(--dur-slow) allow-discrete;
+}
+dialog:not([open])::backdrop { opacity: 0; }
+@starting-style {
+  dialog.sheet[open] { opacity: 0; transform: translateY(16px) scale(.97); }
+  dialog.palette[open] { opacity: 0; transform: translateY(-10px) scale(.98); }
+  dialog[open]::backdrop { opacity: 0; }
+}
+/* 弹窗内容错峰入场（每次打开重播；头像单独 pop） */
+dialog.sheet[open] .sheet-body > * { animation: sheet-item 380ms var(--ease-spring) backwards; }
+dialog.sheet[open] .sheet-body > *:nth-child(2) { animation-delay: 40ms; }
+dialog.sheet[open] .sheet-body > *:nth-child(3) { animation-delay: 80ms; }
+dialog.sheet[open] .sheet-body > *:nth-child(4) { animation-delay: 120ms; }
+dialog.sheet[open] .sheet-body > *:nth-child(5) { animation-delay: 160ms; }
+dialog.sheet[open] .sheet-body > *:nth-child(6) { animation-delay: 200ms; }
+@keyframes sheet-item { from { opacity: 0; transform: translateY(10px); } }
+dialog[open] .profile-avatar img { animation: avatar-pop 460ms var(--ease-spring) 60ms backwards; }
+@keyframes avatar-pop { from { opacity: 0; transform: translateY(14px) scale(.9); } }
+
+/* ⌘K 面板：聚焦描边辉光、条目错峰入场（仅刚打开时）、选中态滑移+侧边光条 */
+dialog.palette { transition-property: opacity, transform, overlay, display, border-color, box-shadow; transition-duration: 260ms, var(--dur-slow), var(--dur-slow), var(--dur-slow), var(--dur), var(--dur); transition-behavior: normal, normal, allow-discrete, allow-discrete, normal, normal; }
+dialog.palette:focus-within { border-color: var(--accent-2); box-shadow: var(--shadow), 0 0 0 1px rgba(169,123,255,.35), inset 0 1px 0 rgba(255,255,255,.16); }
+.palette input { transition: border-color var(--dur-fast); }
+.palette li button { transition: background-color var(--dur-fast), transform var(--dur) var(--ease-spring), box-shadow var(--dur-fast); }
+.palette li button[aria-selected="true"] { transform: translateX(3px); box-shadow: inset 3px 0 0 var(--purple); }
+.palette li button:active { transform: translateX(3px) scale(.99); transition-duration: var(--dur-fast); }
+dialog.palette.just-opened li { animation: palette-item 300ms var(--ease-out) backwards; }
+dialog.palette.just-opened li:nth-child(2) { animation-delay: 25ms; }
+dialog.palette.just-opened li:nth-child(3) { animation-delay: 50ms; }
+dialog.palette.just-opened li:nth-child(4) { animation-delay: 75ms; }
+dialog.palette.just-opened li:nth-child(5) { animation-delay: 100ms; }
+dialog.palette.just-opened li:nth-child(6) { animation-delay: 125ms; }
+dialog.palette.just-opened li:nth-child(n+7) { animation-delay: 150ms; }
+@keyframes palette-item { from { opacity: 0; transform: translateY(6px); } }
+
+/* Toast：弹簧浮现 + 成功/失败图标；复制成功时触发元素自身也给反馈 */
+.toast {
+  max-width: 92vw; text-align: center;
+  transform: translate(-50%, 16px) scale(.96);
+  transition: opacity var(--dur) var(--ease-out), transform var(--dur-slow) var(--ease-spring);
+}
+.toast::before { content: "✓"; color: var(--good); font-weight: 800; margin-right: 8px; }
+.toast[data-kind="error"]::before { content: "!"; color: var(--pink); }
+.toast.show { transform: translate(-50%, 0) scale(1); }
+[data-copy-email].copied { border-color: var(--good) !important; color: var(--good); }
+.email-tip.copied::after { content: "已复制 ✓"; opacity: 1; color: var(--good); }
+
+/* 主题切换过渡：JS 监听 data-theme 变化临时挂 .theme-anim（380ms 后摘除），
+   主要表面颜色平滑过渡而非硬切；主题钮图标旋转入场 */
+html.theme-anim body, html.theme-anim .nav, html.theme-anim .card, html.theme-anim .btn,
+html.theme-anim .chip, html.theme-anim .link-row, html.theme-anim .site-footer,
+html.theme-anim dialog.palette, html.theme-anim dialog.sheet, html.theme-anim .toast,
+html.theme-anim .icon-btn, html.theme-anim .brand-tile, html.theme-anim .mini-links a,
+html.theme-anim .work-links a, html.theme-anim .genre-tags span, html.theme-anim .eyebrow-pill,
+html.theme-anim .diagram-node, html.theme-anim a, html.theme-anim h1, html.theme-anim h2,
+html.theme-anim h3, html.theme-anim p, html.theme-anim .palette li button {
+  transition: background-color 350ms ease, color 350ms ease, border-color 350ms ease, box-shadow 350ms ease !important;
+}
+html.theme-anim svg * { transition: fill 350ms ease, stroke 350ms ease; }
+html.theme-anim #themeToggle svg { animation: theme-icon 420ms var(--ease-spring); }
+@keyframes theme-icon { from { opacity: 0; transform: rotate(-90deg) scale(.6); } }
+
+/* reduced-motion 全降级：动画/过渡近乎瞬时、hover 位移取消、入场元素直接可见。
+   官方玻璃的 JS 弹簧与 Canvas 已各自检查该媒体查询（hero-core/唱片机/波形）。 */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important; animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important; transition-delay: 0ms !important;
+    transition-duration: .01ms !important; scroll-behavior: auto !important;
+  }
+  .marquee .track { animation: none !important; }
+  /* 弹窗直接到位：去掉过渡，@starting-style 的初始值不生效 */
+  dialog.palette, dialog.sheet, dialog::backdrop { transition: none !important; }
+  dialog[open] { opacity: 1; transform: none; }
+  .btn:hover, .icon-btn:hover, .bento .card:hover, .work-card:hover, .now-card:hover,
+  .mini-card:hover, .link-row:hover, .work-links a:hover, .mini-links a:hover,
+  .bili-entry:hover, .footer-links a:hover, .diagram-node:hover,
+  .palette li button[aria-selected="true"] { transform: none; }
+  dialog.sheet:not([open]), dialog.palette:not([open]) { transform: none; }
+  .toast { transform: translate(-50%, 16px); }
+  .toast.show { transform: translate(-50%, 0); }
+  html.theme-anim *, html.theme-anim svg * { transition: none !important; }
+}
+@media print { .reveal { animation: none !important; } }
 
 /* ---------- 打印：只留正文 ---------- */
 @media print {

@@ -4,6 +4,7 @@
 import { useEffect, useState } from 'react';
 import { GlassTabBar, GlassTabBarPanel } from '@/components/liquid-glass/glass-tab-bar';
 import { GlassButton } from '@/components/liquid-glass/glass-button';
+import { GlassMenu, GlassMenuContent, GlassMenuItem, GlassMenuTrigger } from '@/components/liquid-glass/glass-menu';
 
 // 内联 SVG 图标（同一家族：24 viewBox、1.8 描边、圆头）
 const I = ({ d }: { d: string }) => (
@@ -38,11 +39,6 @@ export default function GlassHeader({ current }: { current: string }) {
     setTheme(next);
   };
 
-  const toggleMenu = () => {
-    const panel = document.getElementById('navLinks');
-    const open = panel?.classList.toggle('open') ?? false;
-    setMenuOpen(open);
-  };
 
   return (
     <>
@@ -85,20 +81,28 @@ export default function GlassHeader({ current }: { current: string }) {
           ? <I d="M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
           : <I d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />}
       </GlassButton>
-      <GlassButton
-        id="menuBtn"
-        size="lg"
-        surface="liquid"
-        tint={theme === 'dark' ? 0.55 : 0.35}
-        style={{ '--glass-tint': theme === 'dark' ? 'rgba(10,11,20,.72)' : 'rgba(247,248,252,.55)' } as React.CSSProperties}
-        className="glass-round-btn glass-menu-btn"
-        aria-label={menuOpen ? '关闭菜单' : '打开菜单'}
-        aria-expanded={menuOpen}
-        aria-controls="navLinks"
-        onClick={toggleMenu}
-      >
-        <I d={menuOpen ? 'M6 6l12 12M18 6L6 18' : 'M4 7h16M4 12h16M4 17h16'} />
-      </GlassButton>
+      {/* 手机汉堡：官方 GlassMenu，按钮玻璃长成菜单（grow），关闭缩回按钮 */}
+      <GlassMenu surface="liquid" onOpenChange={setMenuOpen}>
+        <GlassMenuTrigger
+          id="menuBtn"
+          className="glass-round-btn glass-menu-btn"
+          aria-label={menuOpen ? '关闭菜单' : '打开菜单'}
+        >
+          <span className={`burger${menuOpen ? ' open' : ''}`} aria-hidden="true"><i /><i /><i /></span>
+        </GlassMenuTrigger>
+        <GlassMenuContent align="end" sideOffset={10} className="glass-menu-panel">
+          {items.map((item) => (
+            <GlassMenuItem
+              key={item.value}
+              className={item.value === current ? 'glass-menu-current' : undefined}
+              onSelect={() => { if (item.value !== current) location.href = item.value; }}
+            >
+              {item.icon}
+              {item.label}
+            </GlassMenuItem>
+          ))}
+        </GlassMenuContent>
+      </GlassMenu>
     </>
   );
 }

@@ -181,18 +181,21 @@ const current = Astro.url.pathname;
         const navLinks = document.getElementById('navLinks');
         navLinks?.addEventListener('click', () => navLinks.classList.remove('open'));
 
-        // ---- Toast ----
+        // ---- Toast（成功/失败图标区分；连点时重播浮现动画） ----
         const toast = document.getElementById('toast');
         let toastTimer: number | undefined;
-        function showToast(msg: string) {
+        function showToast(msg: string, kind: 'ok' | 'error' = 'ok') {
           if (!toast) return;
           toast.textContent = msg;
+          toast.dataset.kind = kind;
+          toast.classList.remove('show');
+          void toast.offsetWidth; // 强制回流，让弹簧入场可重播
           toast.classList.add('show');
           clearTimeout(toastTimer);
           toastTimer = window.setTimeout(() => toast.classList.remove('show'), 2200);
         }
 
-        // ---- 邮箱点击复制（剪贴板失败有兜底提示） ----
+        // ---- 邮箱点击复制（剪贴板失败有兜底提示；触发元素自身短暂变绿确认） ----
         document.querySelectorAll<HTMLElement>('[data-copy-email]').forEach((el) => {
           el.addEventListener('click', async (ev) => {
             ev.preventDefault();
@@ -200,8 +203,10 @@ const current = Astro.url.pathname;
             try {
               await navigator.clipboard.writeText(addr);
               showToast('邮箱已复制：' + addr);
+              el.classList.add('copied');
+              window.setTimeout(() => el.classList.remove('copied'), 1400);
             } catch {
-              showToast('复制失败，邮箱是 ' + addr);
+              showToast('复制失败，邮箱是 ' + addr, 'error');
             }
           });
         });
@@ -254,7 +259,21 @@ const current = Astro.url.pathname;
           input?.setAttribute('aria-activedescendant', visible.length ? `palette-opt-${selected}` : '');
           list.querySelectorAll('button').forEach((btn) => {
             btn.addEventListener('click', () => runCommand(Number((btn as HTMLElement).dataset.idx)));
+            // 鼠标悬停与键盘选中同步，避免两处高亮打架
+            btn.addEventListener('mouseenter', () => {
+              selected = Number((btn as HTMLElement).dataset.idx);
+              updatePaletteSelection(false);
+            });
           });
+        }
+        // 选中态原地更新（不重建 DOM，滑移/光条过渡才播得出来）
+        function updatePaletteSelection(scroll = true) {
+          if (!list) return;
+          list.querySelectorAll('button').forEach((btn, i) => {
+            btn.setAttribute('aria-selected', String(i === selected));
+            if (scroll && i === selected) btn.scrollIntoView({ block: 'nearest' });
+          });
+          input?.setAttribute('aria-activedescendant', visible.length ? `palette-opt-${selected}` : '');
         }
         function runCommand(idx: number) {
           const cmd = visible[idx];
@@ -271,6 +290,8 @@ const current = Astro.url.pathname;
           visible = commands;
           if (input) input.value = '';
           renderPalette();
+          palette?.classList.add('just-opened'); // 条目错峰入场只在刚打开时播，输入过滤不重播
+          window.setTimeout(() => palette?.classList.remove('just-opened'), 500);
           palette?.showModal();
           input?.focus();
         }
@@ -306,22 +327,30 @@ const current = Astro.url.pathname;
           renderPalette();
         });
         input?.addEventListener('keydown', (ev) => {
-          if (ev.key === 'ArrowDown') { ev.preventDefault(); selected = Math.min(selected + 1, visible.length - 1); renderPalette(); }
-          if (ev.key === 'ArrowUp') { ev.preventDefault(); selected = Math.max(selected - 1, 0); renderPalette(); }
+          if (ev.key === 'ArrowDown') { ev.preventDefault(); selected = Math.min(selected + 1, visible.length - 1); updatePaletteSelection(); }
+          if (ev.key === 'ArrowUp') { ev.preventDefault(); selected = Math.max(selected - 1, 0); updatePaletteSelection(); }
           if (ev.key === 'Enter') { ev.preventDefault(); runCommand(selected); }
         });
         palette?.addEventListener('click', (ev) => {
           if (ev.target === palette) palette.close();
         });
 
-        // ---- 滚动淡入（IO 不支持则直接显示） ----
+        // ---- 滚动入场（同批入视口的元素错峰 70ms；IO 不支持则直接显示） ----
         const revealEls = document.querySelectorAll('.reveal');
         if ('IntersectionObserver' in window) {
           const io = new IntersectionObserver(
-            (entries) => entries.forEach((e) => {
-              if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
-            }),
-            { threshold: 0.12 }
+            (entries) => {
+              let batch = 0;
+              entries.forEach((e) => {
+                if (!e.isIntersecting) return;
+                const el = e.target as HTMLElement;
+                el.style.animationDelay = Math.min(batch++ * 70, 280) + 'ms';
+                el.classList.add('in');
+                el.addEventListener('animationend', () => { el.style.animationDelay = ''; }, { once: true });
+                io.unobserve(el);
+              });
+            },
+            { threshold: 0.12, rootMargin: '0px 0px -6% 0px' }
           );
           revealEls.forEach((el) => io.observe(el));
         } else {
@@ -337,24 +366,37 @@ const current = Astro.url.pathname;
         document.getElementById('profileClose')?.addEventListener('click', () => profile?.close());
         profile?.addEventListener('click', (ev) => { if (ev.target === profile) profile.close(); });
 
-        // ---- 光标光晕（旧站保留，性能降级：仅精确指针、rAF 节流、transform 位移） ----
+        // ---- 主题切换过渡：监听 data-theme 变化，临时挂 .theme-anim 让颜色平滑过渡 ----
+        if (!document.documentElement.dataset.themeAnimBound) {
+          document.documentElement.dataset.themeAnimBound = '1';
+          let themeTimer: number | undefined;
+          new MutationObserver(() => {
+            if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            document.documentElement.classList.add('theme-anim');
+            clearTimeout(themeTimer);
+            themeTimer = window.setTimeout(() => document.documentElement.classList.remove('theme-anim'), 420);
+          }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+        }
+
+        // ---- 光标光晕（旧站保留，性能降级：仅精确指针、rAF 节流、transform 位移；按下圆点收缩） ----
         const glow = document.getElementById('cursorGlow');
         if (glow && matchMedia('(pointer: fine)').matches &&
             !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-          let gx = -500, gy = -500, ticking = false;
-          addEventListener('pointermove', (ev) => {
-            gx = ev.clientX; gy = ev.clientY;
-            if (!ticking) {
-              ticking = true;
-              requestAnimationFrame(() => {
-                glow.style.transform = `translate(${gx - 210}px, ${gy - 210}px)`;
-                const dot = document.getElementById('cursorDot');
-                if (dot) { dot.style.transform = `translate(${gx - 4}px, ${gy - 4}px)`; dot.style.opacity = '1'; }
-                glow.style.opacity = '1';
-                ticking = false;
-              });
-            }
-          }, { passive: true });
+          let gx = -500, gy = -500, ticking = false, pressing = false;
+          const paint = () => {
+            if (ticking) return;
+            ticking = true;
+            requestAnimationFrame(() => {
+              glow.style.transform = `translate(${gx - 210}px, ${gy - 210}px)`;
+              const dot = document.getElementById('cursorDot');
+              if (dot) { dot.style.transform = `translate(${gx - 4}px, ${gy - 4}px) scale(${pressing ? 0.55 : 1})`; dot.style.opacity = '1'; }
+              glow.style.opacity = '1';
+              ticking = false;
+            });
+          };
+          addEventListener('pointermove', (ev) => { gx = ev.clientX; gy = ev.clientY; paint(); }, { passive: true });
+          addEventListener('pointerdown', () => { pressing = true; paint(); }, { passive: true });
+          addEventListener('pointerup', () => { pressing = false; paint(); }, { passive: true });
         }
 
     }
