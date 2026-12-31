@@ -66,4 +66,4 @@ Push to main and it goes live:
 
 ## Version
 
-Currently beta1.1.5 locally (beta1.1.4 is live; 1.1.5 not yet released). See [UPDATE-HISTORY.md](UPDATE-HISTORY.md) for what changed.
+Currently beta1.1.6 locally (beta1.1.5 is live; 1.1.6 not yet released). See [UPDATE-HISTORY.md](UPDATE-HISTORY.md) for what changed.

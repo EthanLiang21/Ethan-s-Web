@@ -31,9 +31,9 @@ const works = (await getCollection('works'))
           <a class="btn" href="/works/">看作品</a>
         </div>
         <div class="hero-stats" aria-label="关键数字">
-          <div><strong>1,311</strong><span>GMP 条款逐字复现</span></div>
-          <div><strong>4</strong><span>真实上线作品</span></div>
-          <div><strong>2026</strong><span>生物技术本科毕业</span></div>
+          <div><strong data-count="1311">1,311</strong><span>GMP 条款逐字复现</span></div>
+          <div><strong data-count="4">4</strong><span>真实上线作品</span></div>
+          <div><strong data-count="2026" data-count-from="2000">2026</strong><span>生物技术本科毕业</span></div>
         </div>
         <div class="hero-keywords" aria-label="关键词">
           {keywords.map((k) => <span class="chip">{k}</span>)}
@@ -76,7 +76,7 @@ const works = (await getCollection('works'))
 
   <!-- Bento 信息墙：一眼看懂这个人 -->
   <section class="block wrap" id="about" aria-labelledby="bento-title">
-    <div class="sec-head reveal">
+    <div class="sec-head reveal gsap-managed">
       <p class="en">ABOUT</p>
       <h2 id="bento-title">关于我</h2>
       <p>生物技术本科已毕业，目前在横琴济恩药业从事研发 QA 工作。除了盯终端窗口，我热衷于探索技术与艺术的交汇点。</p>
@@ -88,7 +88,7 @@ const works = (await getCollection('works'))
 
   <!-- 精选作品（真作品，详情页叙事） -->
   <section class="block wrap" aria-labelledby="works-title">
-    <div class="sec-head reveal">
+    <div class="sec-head reveal gsap-managed">
       <p class="en">WORK</p>
       <h2 id="works-title">精选作品</h2>
       <p>都是真实上线、能打开的项目。点标题看问题—过程—结果。</p>
@@ -96,7 +96,7 @@ const works = (await getCollection('works'))
     </div>
     <div class="works-grid">
       {works.map((w) => (
-        <article class="card work-card reveal">
+        <article class="card work-card reveal gsap-managed">
           <div class="tag-row">{w.data.tags.map((t) => <span class="chip">{t}</span>)}</div>
           <h3><a href={`/works/${w.id}/`}>{w.data.title}</a></h3>
           <p>{w.data.summary}</p>
@@ -109,7 +109,7 @@ const works = (await getCollection('works'))
           </div>
         </article>
       ))}
-      <article class="card work-card reveal">
+      <article class="card work-card reveal gsap-managed">
         <div class="tag-row"><span class="chip">实验</span><span class="chip">持续更新</span></div>
         <h3><a href="/playground/">实验场 Playground</a></h3>
         <p>黑洞、人口密度图、支付模拟器等小实验的聚合入口，想到什么做什么。</p>
@@ -120,7 +120,7 @@ const works = (await getCollection('works'))
 
   <!-- 经历 -->
   <section class="block wrap" id="experience" aria-labelledby="timeline-title">
-    <div class="sec-head reveal">
+    <div class="sec-head reveal gsap-managed">
       <p class="en">TIMELINE</p>
       <h2 id="timeline-title">经历</h2>
       <p class="guide">&gt;&gt; 教育与竞赛经历</p>
@@ -147,7 +147,7 @@ const works = (await getCollection('works'))
 
   <!-- 联系 -->
   <section class="block wrap" id="contact" aria-labelledby="contact-title">
-    <div class="sec-head reveal">
+    <div class="sec-head reveal gsap-managed">
       <p class="en">Contact</p>
       <h2 id="contact-title">联系我</h2>
       <p>邮箱点击即可复制；社交账号都在下面。</p>
@@ -178,5 +178,6 @@ const works = (await getCollection('works'))
   </section>
   <script>
     import '../scripts/hero-core';
+    import '../scripts/gsap-scroll'; // GSAP 滚动叙事，内部懒加载
   </script>
 </Base>

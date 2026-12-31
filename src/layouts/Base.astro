@@ -187,6 +187,7 @@ const current = Astro.url.pathname;
     <script>
     // View Transitions 换页后 DOM 被替换，交互绑定需在 astro:page-load 重跑
     function initPage() {
+        document.documentElement.classList.add('js'); // VT 换页会丢 head 脚本加的类，补回来（否则桌面导航双份）
         // ---- 时段氛围：眉题标注当前时段；跨时段时自动切换（手动 ?daypart= 预览不自动切） ----
         const daypartNames: Record<string, string> = {
           dawn: '清晨 · Frosted', noon: '正午 · Prism', dusk: '黄昏 · Wave', night: '深夜 · Crackle',

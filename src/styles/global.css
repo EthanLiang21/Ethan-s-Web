@@ -322,6 +322,10 @@ section.block { padding: 60px 0 8px; }
    否则 .reveal.in 的 transform:none 特异性压过卡片 hover 位移（审计发现）。 */
 html.js .reveal { opacity: 0; }
 html.js .reveal.in { opacity: 1; animation: reveal-in .55s var(--ease-out) backwards; }
+/* GSAP 滚动叙事接管的元素：入场归 GSAP，CSS reveal 让路防双 transform；
+   GSAP 没加载/失败时没有 .gsap-on，仍走上面的 CSS 入场 */
+html.gsap-on .reveal.gsap-managed { opacity: 1; animation: none; }
+.marquee .track.gsap-marquee { animation: none; will-change: transform; }
 @keyframes reveal-in { from { opacity: 0; transform: translateY(18px); } }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
