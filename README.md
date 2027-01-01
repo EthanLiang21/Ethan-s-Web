@@ -10,7 +10,7 @@
 
 线上地址：https://ethanliang.go.altare.global
 备份镜像：https://ethanliang21.github.io/Ethan-s-Web/
-自己的域名 ethanliang.is-a.dev 还在审核，过了就换过去。
+自定义域名 ethanliang.is-a.dev。
 
 </div>
 
@@ -19,7 +19,7 @@
 - 首页：我是谁、最近在干嘛、几个真做过的作品，还有音乐、摄影、游戏这些兴趣
 - 作品：每个项目单独一页，写清当时想解决什么、怎么做、结果如何
 - 近况 / 装备：最近的状态和日常用的设备软件，不定期更新
-- 摄影：街头摄影的入口，照片还在挑，先放着
+- 摄影：街头摄影的设备、题材与公开渠道
 - Playground：太阳系、黑洞这些小实验的入口
 
 深色是默认的样子，像素字体加蓝紫粉渐变，是我一直用的风格。浅色也能切。按 ⌘K 可以搜页面。
@@ -59,11 +59,6 @@ npm run lint     # oxlint
 - Altare（主站）：Node 24，`npm ci` → `npm run build` → `serve dist`
 - GitHub Pages（备份）：Actions 里构建部署，顺带跑 check 和 lint
 
-## 还没弄完的
-
-- 微信二维码：旧站那张图查过了，根本不是二维码，是一张股票截图。等我拍张真的再放，位置在 `src/data/site.ts` 的 `wechatQr`
-- 摄影页的照片还没选
-
 ## 版本
 
-现在是 beta1.1.6 本地版（线上是 beta1.1.5，1.1.6 还没发布）。改了什么看 [UPDATE-HISTORY.md](UPDATE-HISTORY.md)，写得比较口语，别介意。
+现在是 beta1.1.6，已上线。改了什么看 [UPDATE-HISTORY.md](UPDATE-HISTORY.md)，写得比较口语，别介意。

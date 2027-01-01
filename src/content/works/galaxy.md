@@ -6,7 +6,7 @@ year: '2026'
 featured: true
 order: 2
 links:
-  - label: 在线体验（测试版）
+  - label: 在线体验
     url: https://ethanliang21.github.io/Galaxy-test/test.html
   - label: GitHub 仓库
     url: https://github.com/EthanLiang21/Galaxy-test
@@ -22,4 +22,4 @@ links:
 
 ## 结果
 
-持续迭代中，测试版已上线；每一轮都按真机反馈调整亮度、比例与手感。
+在线版已上线，可直接体验从太阳系到银河的尺度之旅；每一轮都按真机反馈调整亮度、比例与手感。

@@ -62,11 +62,11 @@ export const keywords = ['研发 QA', 'GMP', 'Three.js', '数据可视化', '街
 
 // Now 近况（只写已知真实情况，更新时改日期）
 export const now = {
-  updated: '2026-12-28',
+  updated: '2027-01-01',
   items: [
     { title: '工作', body: '在横琴做研发 QA，日常与药品质量管理、法规培训材料打交道。' },
-    { title: '这个网站', body: '把单文件 HTML 的个人站重构成 Astro 工程，挂到自己的服务器上，自己的域名申请审核中，持续迭代中。' },
-    { title: '在做的小项目', body: '太阳系可视化、交互式报告与看板，想到什么做什么，作品页有入口。' },
+    { title: '这个网站', body: '个人站已用 Astro + TypeScript 重构并上线，含液态玻璃导航、Three.js 唱片机、GSAP 滚动叙事与时段氛围渐变。' },
+    { title: '在做的小项目', body: 'GMP 交互式全库、太阳系可视化、day-news 日报与本站都已上线，作品页有在线链接与仓库。' },
     { title: '生活', body: '常住珠海，隔一两周去澳门走走；家里有一只老年拉布拉多，陪它慢慢过日子。' },
     { title: '在听', body: 'LO-FI 为主，混着 R&B、Rock 和 Jazz，深夜循环。' },
   ],
@@ -93,6 +93,7 @@ export const uses: { group: string; items: { name: string; desc: string; url?: s
     items: [
       { name: 'TypeScript / Vite / Astro', desc: '网站与交互项目' },
       { name: 'Three.js / GLSL', desc: '3D 与可视化实验' },
+      { name: 'React / GSAP / LeaferJS', desc: '液态玻璃岛、滚动叙事与 Canvas 动效' },
       { name: 'Python', desc: '脚本与数据处理' },
       { name: 'AI 工具链', desc: 'DeepSeek、ChatGPT、Gemini、Antigravity、Muse、WorkBuddy 轮换用' },
     ],

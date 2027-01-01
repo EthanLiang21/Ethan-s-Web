@@ -1,9 +1,9 @@
 ---
 title: 本站 Ethan's Web
-summary: 你正在看的这个网站：从单文件 HTML 重构为 Astro 工程，部署在自己的服务器上，自己的域名申请审核中。
+summary: 你正在看的这个网站：从单文件 HTML 重构为 Astro 工程，已部署上线，含液态玻璃、Three.js、GSAP 与时段渐变。
 tags: [Astro, 个人站]
 year: '2026'
-featured: false
+featured: true
 order: 4
 links:
   - label: GitHub 仓库
@@ -16,8 +16,8 @@ links:
 
 ## 做法
 
-重构为 Astro + TypeScript 工程：内容用集合管理、设计 tokens 统一、明暗双主题、⌘K 命令面板，部署到 Altare 服务器，自己的域名 ethanliang.is-a.dev 申请审核中。
+重构为 Astro + TypeScript 工程：内容用集合管理、设计 tokens 统一、明暗双主题、⌘K 命令面板，部署到 Altare 服务器并自动上线，GitHub Pages 作备份镜像。
 
 ## 结果
 
-beta1.1.1 已上线，之后会在这里持续记录迭代，更新日志页有每一版改了什么。
+beta1.1.6 已上线，更新日志页有每一版改了什么。

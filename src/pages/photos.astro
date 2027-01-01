@@ -12,13 +12,11 @@ const bili = socials.find((s) => s.name === 'Bilibili');
     <p class="lede">iPhone 13 Pro · 飓风相机 2.0，随手拍出电影感。常拍珠海、澳门的街角与夜色。</p>
   </div>
   <section class="block wrap" style="padding-top:24px;">
-    <div class="card mini-card" style="max-width:760px;">
-      <h3><Icon name="i-aperture" size={18} /> 精选照片整理中</h3>
-      <p>这里只放我亲自选的照片，不拿图库图充数。选图完成前，先去我的公开渠道看：</p>
-      <div class="work-links" style="margin-top:14px;">
-        {ig && <a href={ig.url} target="_blank" rel="noopener noreferrer">Instagram <Icon name="i-external" size={15} /></a>}
-        {bili && <a href={bili.url} target="_blank" rel="noopener noreferrer">Bilibili <Icon name="i-external" size={15} /></a>}
-      </div>
+    <div class="grid-2">
+      <div class="card mini-card reveal"><h3><Icon name="i-aperture" size={18} /> 设备</h3><p>主力 iPhone 13 Pro，配合飓风相机 2.0 的手动控制与胶片色彩。轻装出门，看到就拍，不摆拍。</p></div>
+      <div class="card mini-card reveal"><h3>题材</h3><p>珠海与澳门的街角、夜市霓虹、雨夜便利店、海边黄昏。喜欢高对比夜色和人间烟火。</p></div>
+      <div class="card mini-card reveal"><h3>风格</h3><p>电影感构图：前景遮挡、框架式取景、冷暖对撞。后期克制，保留现场的光。</p></div>
+      <div class="card mini-card reveal"><h3>公开渠道</h3><p>照片与视频发布在公开渠道，点开就能看：</p><div class="work-links" style="margin-top:14px;">{ig && <a href={ig.url} target="_blank" rel="noopener noreferrer">Instagram <Icon name="i-external" size={15} /></a>}{bili && <a href={bili.url} target="_blank" rel="noopener noreferrer">Bilibili <Icon name="i-external" size={15} /></a>}</div></div>
     </div>
   </section>
 </Base>
